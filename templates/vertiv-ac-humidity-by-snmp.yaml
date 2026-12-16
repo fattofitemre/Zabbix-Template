@@ -1,0 +1,227 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 7afb6195564145a899a4051476fb7904
+    template: Vertiv AC Humidity by SNMP
+    name: Vertiv AC Humidity by SNMP
+    description: 'Vertiv/Liebert environmental humidity monitoring via SNMPv2.
+
+      Validated against sysObjectID .1.3.6.1.4.1.476.1.42.
+
+      The precise humidity values are returned in 0.1 %RH units and are converted with a 0.1 multiplier.
+
+      Index 1 is the active humidity sensor. Index 2 returned 2147483647 and is intentionally not monitored.
+
+      '
+    vendor:
+      name: Vertiv
+      version: 7.4-0
+    groups:
+    - name: Box
+    items:
+    - uuid: 2a9145d09c8e488b9e312bc1c153822e
+      name: Humidity - Threshold deadband 1
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.15.1
+      key: vertiv.env.humidity.deadband1[1]
+      delay: 1h
+      history: 30d
+      units: '%'
+      description: Device-provided humidity threshold/deadband value.
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: db755f5673b347dfbeb980e24898f1ed
+      name: Humidity - Threshold deadband 2
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.16.1
+      key: vertiv.env.humidity.deadband2[1]
+      delay: 1h
+      history: 30d
+      units: '%'
+      description: Device-provided humidity threshold/deadband value.
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: 663d1eaeeec240a0bed808e5103c5fae
+      name: Humidity - Threshold deadband 3
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.17.1
+      key: vertiv.env.humidity.deadband3[1]
+      delay: 1h
+      history: 30d
+      units: '%'
+      description: Device-provided humidity threshold/deadband value.
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: 5bc42f92fe714fd49c0686ac3cb1042f
+      name: Humidity - High threshold
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.51.1
+      key: vertiv.env.humidity.high[1]
+      delay: 5m
+      history: 90d
+      value_type: FLOAT
+      units: '%'
+      description: Configured high relative-humidity threshold in 0.1 %RH.
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: 321225c0607f425794e7842198393f12
+      name: Humidity - Low threshold
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.52.1
+      key: vertiv.env.humidity.low[1]
+      delay: 5m
+      history: 90d
+      value_type: FLOAT
+      units: '%'
+      description: Configured low relative-humidity threshold in 0.1 %RH.
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: 5f360b01a58f42f2bbb85e08e40c962e
+      name: Humidity - Rounded value
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.6.1
+      key: vertiv.env.humidity.rounded[1]
+      delay: 5m
+      history: 7d
+      trends: '0'
+      units: '%'
+      description: Whole-number relative humidity reported by the device.
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: 8aaf5b344c434653813e23b411681543
+      name: Humidity
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.50.1
+      key: vertiv.env.humidity[1]
+      history: 90d
+      value_type: FLOAT
+      units: '%'
+      description: Precise relative humidity. Device reports the value in 0.1 %RH.
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+      triggers:
+      - uuid: 77f5233b67cc4ad98dbb900d222ef2ce
+        expression: nodata(/Vertiv AC Humidity by SNMP/vertiv.env.humidity[1],10m)=1
+        name: 'Vertiv: No humidity data for 10 minutes'
+        priority: WARNING
+        description: No humidity value has been received for 10 minutes.
+    - uuid: 8a306103d08b4af6ba633b3fd10029ad
+      name: 'SNMP: System description'
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.1.0
+      key: vertiv.snmp.sysdescr
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      description: SNMP sysDescr.0.
+      tags:
+      - tag: component
+        value: system
+    - uuid: 00fee07823634a099fced23e215b4813
+      name: 'SNMP: System object ID'
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.2.0
+      key: vertiv.snmp.sysobjectid
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      description: 'Expected Vertiv/Liebert sysObjectID: .1.3.6.1.4.1.476.1.42.'
+      tags:
+      - tag: component
+        value: system
+    - uuid: 3475174c82e44c80b11c977fbf6c3cda
+      name: 'SNMP: Uptime'
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.3.0
+      key: vertiv.snmp.uptime
+      delay: 5m
+      history: 30d
+      units: uptime
+      description: SNMP sysUpTime converted from timeticks to seconds.
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: 2f6155b09c80467ca2f233c0b7ceca8b
+        expression: last(/Vertiv AC Humidity by SNMP/vertiv.snmp.uptime)<10m
+        name: 'Vertiv: Device has been restarted'
+        priority: WARNING
+        description: The SNMP uptime is below 10 minutes.
+    tags:
+    - tag: class
+      value: environment
+    - tag: target
+      value: vertiv
+    macros:
+    - macro: '{$VERTIV.HUMIDITY.HYSTERESIS}'
+      value: '2'
+      description: Humidity trigger recovery hysteresis in percentage points.
+  triggers:
+  - uuid: 40ae18ce676b45b791ffbbb5a88e7e0e
+    expression: avg(/Vertiv AC Humidity by SNMP/vertiv.env.humidity[1],5m)>last(/Vertiv AC Humidity by SNMP/vertiv.env.humidity.high[1])
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: max(/Vertiv AC Humidity by SNMP/vertiv.env.humidity[1],5m)<=last(/Vertiv AC Humidity by SNMP/vertiv.env.humidity.high[1])-{$VERTIV.HUMIDITY.HYSTERESIS}
+    name: 'Vertiv: Humidity is above the configured high threshold'
+    priority: HIGH
+    description: Five-minute average humidity is above the high threshold.
+  - uuid: bd45e255d019475fbc35869e7e9e1653
+    expression: avg(/Vertiv AC Humidity by SNMP/vertiv.env.humidity[1],5m)<last(/Vertiv AC Humidity by SNMP/vertiv.env.humidity.low[1])
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: min(/Vertiv AC Humidity by SNMP/vertiv.env.humidity[1],5m)>=last(/Vertiv AC Humidity by SNMP/vertiv.env.humidity.low[1])+{$VERTIV.HUMIDITY.HYSTERESIS}
+    name: 'Vertiv: Humidity is below the configured low threshold'
+    priority: HIGH
+    description: Five-minute average humidity is below the low threshold.
+  graphs:
+  - uuid: 5c1f7507229b47dda3ac6643f1d6d3b3
+    name: 'Vertiv: Humidity and thresholds'
+    graph_items:
+    - drawtype: FILLED_REGION
+      color: 199C0D
+      item:
+        host: Vertiv AC Humidity by SNMP
+        key: vertiv.env.humidity[1]
+    - sortorder: '1'
+      drawtype: DASHED_LINE
+      color: F63100
+      item:
+        host: Vertiv AC Humidity by SNMP
+        key: vertiv.env.humidity.high[1]
+    - sortorder: '2'
+      drawtype: DASHED_LINE
+      color: 2774A4
+      item:
+        host: Vertiv AC Humidity by SNMP
+        key: vertiv.env.humidity.low[1]

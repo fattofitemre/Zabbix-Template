@@ -1,0 +1,211 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  - uuid: e2b3319991da48a4ac8403addc8c8184
+    name: Cisco CUCM
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: a74f058b3949497cb8a56b628eac01bc
+    template: Cisco CUCM Publisher SOAP
+    name: Cisco CUCM Publisher SOAP
+    description: 'Composable Publisher SOAP role: database replication, A Cisco DB and Database Layer Monitor. Link together with Cisco CUCM Base SNMP.'
+    groups:
+    - name: Box
+    - name: Cisco
+    - name: Cisco CUCM
+    items:
+    - uuid: bfc88d4f7f0c4c279f2cffbad06c7b58
+      name: Database replication state
+      type: DEPENDENT
+      key: cucm.db.replication.state
+      history: 30d
+      value_type: LOG
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"Replicate_State")]/*[local-name()="Value"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim(); if (!/^\d+$/.test(v)) { throw "Numeric counter missing or invalid: " + value; } return v;'
+      master_item:
+        key: cucm.publisher.soap.replication.xml
+      tags:
+      - tag: component
+        value: database
+      triggers:
+      - uuid: e589c6e59e8d43ef8a6799888c61a6cb
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.DB.REPLICATION.TRIGGER}=1 and last(/Cisco CUCM Publisher SOAP/cucm.db.replication.state)<>2'
+        name: 'CUCM: Database replication is not healthy'
+        priority: DISASTER
+    - uuid: f9283f154552459baf3d6a78bd877647
+      name: 'SOAP: Database replication XML'
+      type: HTTP_AGENT
+      key: cucm.publisher.soap.replication.xml
+      delay: 2m
+      history: 1d
+      value_type: TEXT
+      authtype: BASIC
+      username: '{$ZABBIX_APIUSER_UC}'
+      password: '{$ZABBIX_APIPASS_UC}'
+      timeout: 20s
+      url: https://{HOST.IP}:443/perfmonservice/services/PerfmonPort
+      post_type: XML
+      posts: "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:soap=\"http://schemas.cisco.com/ast/soap\" >\n  <soapenv:Body>\n    <soap:perfmonCollectCounterData>\n      <host>{HOST.DNS}</host>\n      <Object>Number  of Replicates Created and State of Replication</Object>\n    </soap:perfmonCollectCounterData>\n  </soapenv:Body>\n </soapenv:Envelope>\n"
+      headers:
+      - name: SOAPAction
+        value: '"http://schemas.cisco.com/ast/soap/action/#PerfmonPort#perfmonCollectCounterData"'
+      - name: Content-Type
+        value: text/xml; charset=utf-8
+      request_method: POST
+      tags:
+      - tag: component
+        value: cucm-api
+    - uuid: 4ac8351c34c84e748c2c17d47cb5d83c
+      name: 'SOAP: Control Center service status XML'
+      type: HTTP_AGENT
+      key: cucm.publisher.soap.services.xml
+      delay: 2m
+      history: 1d
+      value_type: TEXT
+      authtype: BASIC
+      username: '{$ZABBIX_APIUSER_UC}'
+      password: '{$ZABBIX_APIPASS_UC}'
+      timeout: 20s
+      url: https://{HOST.IP}:443/controlcenterservice/services/ControlCenterServicesPort
+      post_type: XML
+      posts: "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\"\n                  xmlns:soap=\" http://schemas.cisco.com/ast/soap\">\n  <soapenv:Body>\n    <soap:soapGetServiceStatus>\n      <ServiceStatus></ServiceStatus>\n     </soap:soapGetServiceStatus>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      headers:
+      - name: SOAPAction
+        value: '"http://schemas.cisco.com/ast/soap/action/#ControlCenterServicesPort#soapGetServiceStatus"'
+      - name: Content-Type
+        value: text/xml; charset=utf-8
+      request_method: POST
+      tags:
+      - tag: component
+        value: cucm-api
+      triggers:
+      - uuid: c3f55081058844f3bdb9eef53d73a06f
+        expression: '{$CUCM.API.MONITOR}=1 and nodata(/Cisco CUCM Publisher SOAP/cucm.publisher.soap.services.xml,10m)=1'
+        name: 'CUCM: Service Status API has no data'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: d823e1214bb940c2a6d67acb94d511ef
+      name: 'Service: A Cisco DB'
+      type: DEPENDENT
+      key: cucm.service.ciscodb
+      history: 30d
+      valuemap:
+        name: CUCM service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="A Cisco DB"]/*[local-name()="ServiceStatus"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim().toLowerCase(); if (v !== "started" && v !== "stopped") { throw "Service status missing or unknown: " + value; } return v === "started" ? 1 : 0;'
+      master_item:
+        key: cucm.publisher.soap.services.xml
+      tags:
+      - tag: component
+        value: cucm-service
+      triggers:
+      - uuid: e05b54c19d78401b9d2e6c1f984ac738
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.SERVICE.TRIGGER:"A Cisco DB"}=1 and last(/Cisco CUCM Publisher SOAP/cucm.service.ciscodb)=0'
+        name: 'CUCM: A Cisco DB service is not started'
+        priority: DISASTER
+    - uuid: a914da1f762f428ea4cf765733f3ebbf
+      name: 'Service: Cisco Database Layer Monitor'
+      type: DEPENDENT
+      key: cucm.service.dblayer
+      history: 30d
+      valuemap:
+        name: CUCM service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco Database Layer Monitor"]/*[local-name()="ServiceStatus"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim().toLowerCase(); if (v !== "started" && v !== "stopped") { throw "Service status missing or unknown: " + value; } return v === "started" ? 1 : 0;'
+      master_item:
+        key: cucm.publisher.soap.services.xml
+      tags:
+      - tag: component
+        value: cucm-service
+      triggers:
+      - uuid: 339688f5191a4189947d91f61f1190ee
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.SERVICE.TRIGGER:"Cisco Database Layer Monitor"}=1 and last(/Cisco CUCM Publisher SOAP/cucm.service.dblayer)=0'
+        name: 'CUCM: Cisco Database Layer Monitor is not started'
+        priority: HIGH
+    macros:
+    - macro: '{$CUCM.API.MONITOR}'
+      value: '0'
+      description: Set to 1 after API credentials and HOST.DNS are configured.
+    - macro: '{$CUCM.CPU.WARN}'
+      value: '85'
+      description: Per-core CPU warning threshold in percent.
+    - macro: '{$CUCM.DB.REPLICATION.TRIGGER}'
+      value: '0'
+      description: Set to 1 on the node where replication state should be monitored.
+    - macro: '{$CUCM.MGCP.PORT.1}'
+      value: S0_SU1_DS1-0
+    - macro: '{$CUCM.MGCP.PORT.2}'
+      value: S0_SU1_DS1-1
+    - macro: '{$CUCM.MGCP.PORT.3}'
+      value: S0_SU1_DS1-2
+    - macro: '{$CUCM.MGCP.PORT.4}'
+      value: S0_SU1_DS1-3
+    - macro: '{$CUCM.PROCESSES.WARN}'
+      value: '3000'
+      description: Running-process warning threshold.
+    - macro: '{$CUCM.SERVICE.TRIGGER}'
+      value: '0'
+      description: Base service trigger switch. Use service-name context macros on applicable nodes.
+    - macro: '{$CUCM.STORAGE.WARN}'
+      value: '90'
+      description: Memory/fixed-disk utilization warning threshold in percent; context overrides are supported.
+    - macro: '{$NET.IF.ERRORS.WARN}'
+      value: '1'
+      description: Interface input/output error rate warning threshold per second.
+    - macro: '{$ZABBIX_APIPASS_UC}'
+      type: SECRET_TEXT
+      description: CUCM API password. Enter the value on the host/template after import.
+    - macro: '{$ZABBIX_APIUSER_UC}'
+      description: CUCM Application User with Serviceability API permissions.
+    valuemaps:
+    - uuid: f10f1c463a354dbb8c2a075da90f3984
+      name: CUCM replication state
+      mappings:
+      - value: '0'
+        newvalue: Initialization state
+      - value: '1'
+        newvalue: Replicate count incorrect
+      - value: '2'
+        newvalue: Healthy
+      - value: '3'
+        newvalue: Mismatched tables
+      - value: '4'
+        newvalue: Setup failed or dropped
+    - uuid: a9531950953b495cac175b4c490a435c
+      name: CUCM service state
+      mappings:
+      - value: '0'
+        newvalue: Not started
+      - value: '1'
+        newvalue: Started

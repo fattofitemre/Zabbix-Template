@@ -1,0 +1,189 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 4a46d7dd23a145b9a438b12e75324abf
+    template: Terminal Server RDP User Sessions Monitor
+    name: Terminal Server RDP User Sessions Monitor
+    groups:
+    - name: Box
+    items:
+    - uuid: faedd80bd09c4a20b374c916013c678e
+      name: Active Users IP
+      type: DEPENDENT
+      key: rdp.terminal.server[ACTIVE]
+      history: 30d
+      trends: '0'
+      description: Monitors which users are connected to Terminal Server.
+      master_item:
+        key: rdp.terminal.server[IP]
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+    - uuid: 48cfaff134574841a31dc4999e0a6201
+      name: Remote Computer Names
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[DEVICE]
+      delay: '120'
+      history: 30d
+      value_type: TEXT
+      description: Monitoring inactive Remote Computer Names on Terminal Server.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+    - uuid: be0b22a39e704838946686265f457542
+      name: IP Address of Remote Users
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[IP]
+      delay: '120'
+      history: 30d
+      value_type: TEXT
+      description: IP Address Monitoring of Users.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+    - uuid: 0e3364f5738a45369007cc62e43b94e4
+      name: RDP Open Sessions
+      key: rdps
+      delay: 5s
+      status: DISABLED
+      valuemap:
+        name: RDP Users
+      tags:
+      - tag: Application
+        value: Security
+      triggers:
+      - uuid: 55b4ce162fd04743a4e8289142756bee
+        expression: last(/Terminal Server RDP User Sessions Monitor/rdps)>0
+        name: Open Sessions on {HOST.NAME}
+        opdata: 'Users: {ITEM.LASTVALUE1}'
+        status: DISABLED
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 9e9dedf7cd0249e0a4ebd380bba6c66a
+      name: RDP User Sessions
+      type: ZABBIX_ACTIVE
+      key: rdp_users
+      delay: 5s
+      value_type: CHAR
+      status: DISABLED
+      valuemap:
+        name: RDP Users
+      preprocessing:
+      - type: MATCHES_REGEX
+        parameters:
+        - \^
+      - type: CSV_TO_JSON
+        parameters:
+        - ','
+        - '"'
+        - '1'
+      tags:
+      - tag: Application
+        value: Security
+      triggers:
+      - uuid: e07dbb5347964b718a0d237e92a10827
+        expression: last(/Terminal Server RDP User Sessions Monitor/rdp_users)<>""
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: change(/Terminal Server RDP User Sessions Monitor/rdp_users)=0
+        name: ': {ITEM.LASTVALUE1} RDP Connected To {HOST.NAME}'
+        opdata: 'Users: {ITEM.LASTVALUE1} = ** {ITEM.VALUE} ***'
+        status: DISABLED
+        priority: DISASTER
+        description: Users:{ITEM.LASTVALUE1}
+        manual_close: 'YES'
+    - uuid: f555ce403c0842b39527d7b04314bf22
+      name: Logged-in users
+      key: user.loggedin
+      delay: 30s
+      value_type: TEXT
+      triggers:
+      - uuid: c9e164ce316741a0b8bf24131a3beafb
+        expression: last(/Terminal Server RDP User Sessions Monitor/user.loggedin)=0 and last(/Terminal Server RDP User Sessions Monitor/user.loggedin)<>"NONE"
+        name: USer loggedin
+        priority: HIGH
+        manual_close: 'YES'
+    discovery_rules:
+    - uuid: 27295667ca3f453a9034353f599d7375
+      name: Active users discovery
+      type: DEPENDENT
+      key: active.users.discovery
+      item_prototypes:
+      - uuid: d01c42ab09db4f3e82aebf69aa722981
+        name: Active user {#USERNAME}
+        type: DEPENDENT
+        key: user.active[{#USERNAME}]
+        trends: '0'
+        valuemap:
+          name: RDP Users
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - 'return value.split(",").indexOf("{#USERNAME}") !== -1 ? "{#USERNAME}" : "";'
+        - type: JAVASCRIPT
+          parameters:
+          - "if (value && value !== \"NONE\") {\n    return 1;\n}\nreturn 0;\n"
+        master_item:
+          key: user.loggedin
+        trigger_prototypes:
+        - uuid: 5ff85d45f7ff462f9a656c916e623a4f
+          expression: last(/Terminal Server RDP User Sessions Monitor/user.active[{#USERNAME}])=1
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: last(/Terminal Server RDP User Sessions Monitor/user.active[{#USERNAME}])=0
+          name: '{#USERNAME} RDP Connection to {HOST.NAME}'
+          priority: DISASTER
+          manual_close: 'YES'
+      master_item:
+        key: user.loggedin
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - "var result = { data: [] };\n\nif (value === \"NONE\" || value.trim() === \"\") {\n    return JSON.stringify(result);\n}\n\nvar users = value.split(\",\");\nfor (var i = 0; i < users.length; i++) {\n    result.data.push({ \"{#USERNAME}\": users[i].trim() });\n}\n\nreturn JSON.stringify(result);\n"
+    - uuid: 11651af7de8546d9ba5b0abe51aa5438
+      name: Logged-in users discovery
+      key: users.discovery
+      delay: 1s
+      item_prototypes:
+      - uuid: a03cc2ca4e504c0a81723ff7317e259d
+        name: User {#USERNAME} login count
+        key: user.login[{#USERNAME}]
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - "if (value === \"True\" || value === \"true\") {\n    return 1;\n}\nif (value === \"False\" || value === \"false\") {\n    return 0;\n}\nreturn value;\n"
+    valuemaps:
+    - uuid: ab960f0e1b714be282c6d741a378fa35
+      name: RDP Users
+      mappings:
+      - value: emretsec
+        newvalue: Emre Taskin
+      - value: hazalo
+        newvalue: Hazal Ozlu
+      - value: behiyeb
+        newvalue: Behiye Bobaroglu
+      - value: haticeg
+        newvalue: Hatice Vancin
+      - value: alikayad
+        newvalue: Ali Kaya Deniz
+      - value: caglat
+        newvalue: Cagla Tosun
+  graphs:
+  - uuid: 803b20adbafc48d19ae28893d00d22d3
+    name: RDP Users
+    show_triggers: 'NO'
+    graph_items:
+    - sortorder: '1'
+      drawtype: GRADIENT_LINE
+      color: 199C0D
+      item:
+        host: Terminal Server RDP User Sessions Monitor
+        key: rdps

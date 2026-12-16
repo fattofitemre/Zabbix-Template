@@ -1,0 +1,603 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: de7aba5b00db4bd19574e909e4849116
+    name: Dell
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: d8d581f8622840ba888149c52efab228
+    template: Dell iDRAC9 by SNMP
+    name: Dell iDRAC9 by SNMP
+    description: 'Dell PowerEdge iDRAC9 monitoring through numeric SNMP OIDs.
+
+      Built for Zabbix 7.4 from two walks of PowerEdge R760xs / iDRAC9 7.30.30.51.
+
+      Uses low-level discovery and does not require Dell MIB files on Zabbix server/proxy.
+
+      Configure an SNMP interface on the host. Tested with SNMPv2c.
+
+      '
+    groups:
+    - name: Box
+    - name: Dell
+    items:
+    - uuid: 79383887a5cc46029e2bbc8b0928bdab
+      name: iDRAC firmware version
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.1.1.8.0]
+      key: dell.idrac.firmware
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      inventory_link: SOFTWARE_FULL
+      preprocessing:
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1d
+      tags:
+      - tag: component
+        value: system
+    - uuid: 4387d7f4578f426a8fa3f7a95bba8319
+      name: iDRAC product name
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.1.1.1.0]
+      key: dell.idrac.product
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    - uuid: 1c875708539f4f7096aad1e2f0d09d6e
+      name: iDRAC uptime
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.2.5.0]
+      key: dell.idrac.uptime
+      delay: 2m
+      history: 30d
+      units: uptime
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: 240ef12224f949258bc7b5f171eac1d5
+        expression: last(/Dell iDRAC9 by SNMP/dell.idrac.uptime)<10m
+        name: 'Dell iDRAC: iDRAC has restarted'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: notice
+      - uuid: 2f56a8dded19481dac1f96f51dc81d79
+        expression: nodata(/Dell iDRAC9 by SNMP/dell.idrac.uptime,10m)=1
+        name: 'Dell iDRAC: No SNMP data for 10 minutes'
+        priority: HIGH
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: c98a929f68d34ad28147be8bec345b24
+      name: Overall storage health
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.2.3.0]
+      key: dell.storage.health
+      delay: 2m
+      history: 30d
+      valuemap:
+        name: Dell Object Status
+      tags:
+      - tag: component
+        value: storage
+      triggers:
+      - uuid: 3702c12998f94886aa96bfd06a4cd73a
+        expression: last(/Dell iDRAC9 by SNMP/dell.storage.health)<>3
+        name: 'Dell iDRAC: Overall storage health is not OK'
+        opdata: 'Current status: {ITEM.LASTVALUE}'
+        priority: HIGH
+        tags:
+        - tag: scope
+          value: health
+    - uuid: fa52d2df27db447cb67a53bd1bff848a
+      name: System FQDN
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.1.3.1.0]
+      key: dell.system.fqdn
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: NAME
+      tags:
+      - tag: component
+        value: system
+    - uuid: 6226ddc86ed44895be4b0c00462d865d
+      name: Overall system health
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.2.1.0]
+      key: dell.system.health
+      delay: 2m
+      history: 30d
+      valuemap:
+        name: Dell Object Status
+      tags:
+      - tag: component
+        value: health
+      triggers:
+      - uuid: 10f78c39b95143acb456f75899fedc9f
+        expression: last(/Dell iDRAC9 by SNMP/dell.system.health)<>3
+        name: 'Dell iDRAC: Overall system health is not OK'
+        opdata: 'Current status: {ITEM.LASTVALUE}'
+        priority: HIGH
+        tags:
+        - tag: scope
+          value: health
+    - uuid: d54fb3bb8cd84b04882fe47a4d694e6f
+      name: System model
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.1.3.12.0]
+      key: dell.system.model
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      inventory_link: MODEL
+      tags:
+      - tag: component
+        value: system
+    - uuid: da71107c1af34843a2102cb1f70d870c
+      name: Operating system
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.1.3.6.0]
+      key: dell.system.os
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: OS
+      tags:
+      - tag: component
+        value: system
+    - uuid: c1a488fb895946038cfe800cbd0b4ce8
+      name: Operating system version
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.1.3.14.0]
+      key: dell.system.os.version
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    - uuid: c79a425222e34050ac0209cd76937d64
+      name: System power state
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.2.4.0]
+      key: dell.system.power.state
+      delay: 2m
+      history: 30d
+      valuemap:
+        name: Dell Power State
+      tags:
+      - tag: component
+        value: power
+      triggers:
+      - uuid: 1c7afffe89544707b16f91de984a6648
+        expression: last(/Dell iDRAC9 by SNMP/dell.system.power.state)<>4
+        name: 'Dell iDRAC: Server power state is not ON'
+        opdata: 'Current state: {ITEM.LASTVALUE}'
+        priority: WARNING
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 6c74172b3c5f429586bd82ec1a5840af
+      name: System power consumption
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.600.30.1.6.1.3]
+      key: dell.system.power.watts
+      delay: 5m
+      history: 30d
+      units: W
+      tags:
+      - tag: component
+        value: power
+    - uuid: dba6417a2ffb4ed0adbab8d40f0844fe
+      name: System service tag
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.674.10892.5.1.3.2.0]
+      key: dell.system.service_tag
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      inventory_link: SERIALNO_A
+      preprocessing:
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1d
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: 955430fa014c4af5aac5a853bf297e71
+        expression: change(/Dell iDRAC9 by SNMP/dell.system.service_tag)=1 and length(last(/Dell iDRAC9 by SNMP/dell.system.service_tag))>0
+        name: 'Dell iDRAC: System service tag has changed'
+        priority: INFO
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: notice
+    discovery_rules:
+    - uuid: 0651e053d6294f789492936f5dd7f12b
+      name: Processor discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#CPUNAME},.1.3.6.1.4.1.674.10892.5.4.1100.30.1.23.1,{#CPUFQDD},.1.3.6.1.4.1.674.10892.5.4.1100.30.1.26.1]
+      key: dell.cpu.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 89e2639f92f6458485a0bfc311cff546
+        name: 'CPU {#CPUFQDD}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.1100.30.1.5.1.{#SNMPINDEX}]
+        key: dell.cpu.health[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: cpu
+        trigger_prototypes:
+        - uuid: 12b14b36cc7446fb8c72729053a57a27
+          expression: last(/Dell iDRAC9 by SNMP/dell.cpu.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: CPU {#CPUFQDD} health is not OK'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+    - uuid: 4a1864ce0d51453ab3153581d7ad6caf
+      name: Fan discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#FANNAME},.1.3.6.1.4.1.674.10892.5.4.700.12.1.8.1,{#FANFQDD},.1.3.6.1.4.1.674.10892.5.4.700.12.1.19.1]
+      key: dell.fan.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: ef8c4b0ef3284df6a14857b36a09caf6
+        name: 'Fan {#FANNAME}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.700.12.1.5.1.{#SNMPINDEX}]
+        key: dell.fan.health[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: fan
+        trigger_prototypes:
+        - uuid: 5239817d716a47df93bd715a65b0afef
+          expression: last(/Dell iDRAC9 by SNMP/dell.fan.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: Fan {#FANNAME} health is not OK'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+      - uuid: 41a83a28da9947b78123a0eb4ec7c30e
+        name: 'Fan {#FANNAME}: Speed'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.700.12.1.6.1.{#SNMPINDEX}]
+        key: dell.fan.speed[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: rpm
+        tags:
+        - tag: component
+          value: fan
+        trigger_prototypes:
+        - uuid: f77f54f36aec4c18ab4ea98b9c8cd5d3
+          expression: max(/Dell iDRAC9 by SNMP/dell.fan.speed[{#SNMPINDEX}],5m)=0
+          name: 'Dell iDRAC: Fan {#FANNAME} has stopped'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: availability
+    - uuid: 51120f35919f467aaafac9da6338710c
+      name: Memory module discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#DIMMNAME},.1.3.6.1.4.1.674.10892.5.4.1100.50.1.8.1,{#DIMMSERIAL},.1.3.6.1.4.1.674.10892.5.4.1100.50.1.23.1]
+      key: dell.memory.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 1361a263d2894e7da2641ae3266bd5db
+        name: 'Memory {#DIMMNAME}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.1100.50.1.5.1.{#SNMPINDEX}]
+        key: dell.memory.health[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: memory
+        trigger_prototypes:
+        - uuid: 4fc654a200a6434a823040578d9437d8
+          expression: last(/Dell iDRAC9 by SNMP/dell.memory.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: Memory {#DIMMNAME} health is not OK'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+      - uuid: b7e7eeb6858941309297128ef8b91031
+        name: 'Memory {#DIMMNAME}: Size'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.1100.50.1.14.1.{#SNMPINDEX}]
+        key: dell.memory.size[{#SNMPINDEX}]
+        delay: 1h
+        history: 7d
+        units: B
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '1024'
+        tags:
+        - tag: component
+          value: memory
+    - uuid: 0d87d5e19d2d40f2ab93be636315db3b
+      name: Physical disk discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#DISKNAME},.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.2,{#DISKSERIAL},.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.7,{#DISKFQDD},.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.54]
+      key: dell.physical.disk.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 13b8bd013b2048f09a2da9bf1ca481f0
+        name: 'Physical disk {#DISKNAME}: Remaining rated write endurance'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.49.{#SNMPINDEX}]
+        key: dell.physical.disk.endurance[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        units: '%'
+        tags:
+        - tag: component
+          value: storage
+        trigger_prototypes:
+        - uuid: 2881e7f41d5945d4937f67fd6eb695ae
+          expression: max(/Dell iDRAC9 by SNMP/dell.physical.disk.endurance[{#SNMPINDEX}],1h)<{$DISK.ENDURANCE.WARN}
+          name: 'Dell iDRAC: Physical disk {#DISKNAME} endurance is low'
+          event_name: 'Dell iDRAC: Physical disk {#DISKNAME} endurance is below {$DISK.ENDURANCE.WARN}%'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: capacity
+      - uuid: fc962f6aebf0488ba8c6103617b09e95
+        name: 'Physical disk {#DISKNAME}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.24.{#SNMPINDEX}]
+        key: dell.physical.disk.health[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: storage
+        trigger_prototypes:
+        - uuid: 50081214127949adba0f5a6599638b45
+          expression: last(/Dell iDRAC9 by SNMP/dell.physical.disk.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: Physical disk {#DISKNAME} health is not OK'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+      - uuid: 257022c133d547b7b2f1313432216ddb
+        name: 'Physical disk {#DISKNAME}: State'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.4.{#SNMPINDEX}]
+        key: dell.physical.disk.state[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: Dell Physical Disk State
+        tags:
+        - tag: component
+          value: storage
+        trigger_prototypes:
+        - uuid: 03c156fc5af14224a40ad891c0186223
+          expression: last(/Dell iDRAC9 by SNMP/dell.physical.disk.state[{#SNMPINDEX}])<>2 and last(/Dell iDRAC9 by SNMP/dell.physical.disk.state[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: Physical disk {#DISKNAME} is neither ready nor online'
+          opdata: 'Current state: {ITEM.LASTVALUE}'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: availability
+    - uuid: c08dd23d41624b9ea89407dbc8ea876b
+      name: Power supply discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#PSUNAME},.1.3.6.1.4.1.674.10892.5.4.600.12.1.8.1,{#PSUFQDD},.1.3.6.1.4.1.674.10892.5.4.600.12.1.15.1]
+      key: dell.psu.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: e358207d81084047be56caa7145fda8f
+        name: 'PSU {#PSUNAME}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.600.12.1.5.1.{#SNMPINDEX}]
+        key: dell.psu.health[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: power
+        - tag: psu
+          value: '{#PSUNAME}'
+        trigger_prototypes:
+        - uuid: 0fb74618f64743b99620451ed1f813cc
+          expression: last(/Dell iDRAC9 by SNMP/dell.psu.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: PSU {#PSUNAME} health is not OK'
+          opdata: 'Current status: {ITEM.LASTVALUE}'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+    - uuid: 455f6850a9824e8da107e23ac3343c88
+      name: RAID battery discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#BATTERYNAME},.1.3.6.1.4.1.674.10892.5.5.1.20.130.15.1.21,{#BATTERYFQDD},.1.3.6.1.4.1.674.10892.5.5.1.20.130.15.1.20]
+      key: dell.raid.battery.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 87e291492a6948ba8f3aa04be443ba61
+        name: 'RAID battery {#BATTERYNAME}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.5.1.20.130.15.1.6.{#SNMPINDEX}]
+        key: dell.raid.battery.health[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: storage
+        trigger_prototypes:
+        - uuid: cb9822a4e7044b65a90194509812007b
+          expression: last(/Dell iDRAC9 by SNMP/dell.raid.battery.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: RAID battery {#BATTERYNAME} health is not OK'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+    - uuid: 85d7e2f239b140199dd4d6dfbaf23db8
+      name: RAID controller discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#CTRLNAME},.1.3.6.1.4.1.674.10892.5.5.1.20.130.1.1.2,{#CTRLFQDD},.1.3.6.1.4.1.674.10892.5.5.1.20.130.1.1.78]
+      key: dell.raid.controller.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 9acc8f1cf8124ca7ae5b2b82d8419228
+        name: 'RAID controller {#CTRLNAME}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.5.1.20.130.1.1.38.{#SNMPINDEX}]
+        key: dell.raid.controller.health[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: storage
+        trigger_prototypes:
+        - uuid: cd1d635f977944caaf98c04e0e785c2b
+          expression: last(/Dell iDRAC9 by SNMP/dell.raid.controller.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: RAID controller {#CTRLNAME} health is not OK'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+    - uuid: 50fa66796c2c45ae9b3659ec6ac7cbfd
+      name: Temperature sensor discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#TEMPNAME},.1.3.6.1.4.1.674.10892.5.4.700.20.1.8.1]
+      key: dell.temperature.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 8b5d935c68a2415ea17c2c2957c0fe10
+        name: 'Temperature {#TEMPNAME}: Health status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.700.20.1.5.1.{#SNMPINDEX}]
+        key: dell.temperature.health[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: Dell Object Status
+        tags:
+        - tag: component
+          value: temperature
+        trigger_prototypes:
+        - uuid: 4a36cd14cf5343c9b86991e52a89612a
+          expression: last(/Dell iDRAC9 by SNMP/dell.temperature.health[{#SNMPINDEX}])<>3
+          name: 'Dell iDRAC: Temperature sensor {#TEMPNAME} health is not OK'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: health
+      - uuid: 50a654c968934d2a82a3be468592d406
+        name: Temperature {#TEMPNAME}
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.674.10892.5.4.700.20.1.6.1.{#SNMPINDEX}]
+        key: dell.temperature.value[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        value_type: FLOAT
+        units: °C
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '0.1'
+        tags:
+        - tag: component
+          value: temperature
+    macros:
+    - macro: '{$DISK.ENDURANCE.WARN}'
+      value: '10'
+      description: SSD remaining rated write endurance warning threshold in percent.
+    valuemaps:
+    - uuid: e50c77aed9de4408b301e19b3360dcbc
+      name: Dell Object Status
+      mappings:
+      - value: '1'
+        newvalue: other
+      - value: '2'
+        newvalue: unknown
+      - value: '3'
+        newvalue: ok
+      - value: '4'
+        newvalue: nonCritical
+      - value: '5'
+        newvalue: critical
+      - value: '6'
+        newvalue: nonRecoverable
+    - uuid: 754213626bfb48278cc92f8e60cc1b01
+      name: Dell Physical Disk State
+      mappings:
+      - value: '1'
+        newvalue: unknown
+      - value: '2'
+        newvalue: ready
+      - value: '3'
+        newvalue: online
+      - value: '4'
+        newvalue: foreign
+      - value: '5'
+        newvalue: offline
+      - value: '6'
+        newvalue: blocked
+      - value: '7'
+        newvalue: failed
+      - value: '8'
+        newvalue: nonRAID
+      - value: '9'
+        newvalue: removed
+    - uuid: 86ded6fa60574d6399a572904387f6c6
+      name: Dell Power State
+      mappings:
+      - value: '1'
+        newvalue: other
+      - value: '2'
+        newvalue: unknown
+      - value: '3'
+        newvalue: 'off'
+      - value: '4'
+        newvalue: 'on'

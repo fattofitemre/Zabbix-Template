@@ -1,0 +1,264 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: e5e24234980a4eb6ba5945412cc8ba27
+    name: Fortigate
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: b0fc87a3376242a79ecde1eeef06c8f9
+    template: Fortigate SSLVPN User Connection Monitor
+    name: Fortigate SSLVPN User Connection Monitor
+    groups:
+    - name: Box
+    - name: Fortigate
+    items:
+    - uuid: 52f407fa04364d00849207136d73cd7b
+      name: SSLVPN Snmp Walk
+      type: SNMP_AGENT
+      snmp_oid: walk[1.3.6.1.4.1.12356.101.12.2.4]
+      key: fgVpnSslTunnelTable
+      delay: 5s;5s/1-7,00:00-24:00
+      value_type: LOG
+    discovery_rules:
+    - uuid: be78b2d0a53e4f65b9380887b9d8c6ce
+      name: SSLVPN CONNECTION
+      type: DEPENDENT
+      key: fgVpnSslTunnelEntry
+      item_prototypes:
+      - uuid: 334e01ab69b64adfa7829189d5b43609
+        name: SSLVPN Client  {#SSLVPN.USERNAME} Local IP {#SSLVPN.TUNIP}
+        type: DEPENDENT
+        key: sslvpn.username[fgVpnSslTunnelIp.{#SNMPINDEX}]
+        value_type: LOG
+        description: SSLVPN Connect User Local-Ip Monitoring
+        preprocessing:
+        - type: SNMP_WALK_VALUE
+          parameters:
+          - 1.3.6.1.4.1.12356.101.12.2.4.1.5.{#SNMPINDEX}
+          - '0'
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - '10'
+        master_item:
+          key: fgVpnSslTunnelTable
+        tags:
+        - tag: SSL-VPN
+          value: SSLVPN LocalIP
+      - uuid: 4b3949ba48df46bc9140de7939368d06
+        name: SSLVPN Client {#SSLVPN.USERNAME} SourceIP {#SSLVPN.SCRIP}
+        type: DEPENDENT
+        key: sslvpn.username[fgVpnSslTunnelSrcIp.{#SNMPINDEX}]
+        history: '0'
+        trends: '0'
+        description: SSLVPN Connect User SourceIp Monitoring
+        preprocessing:
+        - type: SNMP_WALK_VALUE
+          parameters:
+          - 1.3.6.1.4.1.12356.101.12.2.4.1.4.{#SNMPINDEX}
+          - '0'
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - '10'
+        master_item:
+          key: fgVpnSslTunnelTable
+        tags:
+        - tag: SSL-VPN
+          value: SSLVPN SourceIP
+        trigger_prototypes:
+        - uuid: 97bc285699d6494ab9f98a57df60a51d
+          expression: change(/Fortigate SSLVPN User Connection Monitor/sslvpn.username[fgVpnSslTunnelSrcIp.{#SNMPINDEX}])="\"\""
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: last(/Fortigate SSLVPN User Connection Monitor/sslvpn.username[fgVpnSslTunnelSrcIp.{#SNMPINDEX}])=1
+          name: SSLVPN User {#SSLVPN.USERNAME}  Connected from {#SSLVPN.SCRIP}
+          event_name: Username  {#SSLVPN.USERNAME} Source IP :{#SSLVPN.SCRIP}
+          opdata: 'Username : {#SSLVPN.USERNAME} Source IP :{#SSLVPN.SCRIP}'
+          priority: DISASTER
+          description: "Username :( {#SSLVPN.USERNAME} ) \nSource IP :{#SSLVPN.SCRIP}\nLocal Ip :{#SSLVPN.TUNIP}\n{#SSLVPN.UPTIM}\n{ITEM.LASTVALUE1}\n"
+          manual_close: 'YES'
+          tags:
+          - tag: SSLVPN
+            value: UserConnection
+      - uuid: ab782c0758c04045b227d18810f655d8
+        name: SSLVPN Client  {#SSLVPN.USERNAME} Up Time {#SSLVPN.UPTIM}
+        type: DEPENDENT
+        key: sslvpn.username[fgVpnSslTunnelUpTime.{#SNMPINDEX}]
+        value_type: LOG
+        description: SSLVPN Connect User UoTime Monitoring
+        logtimefmt: hh:.mm:ss
+        preprocessing:
+        - type: SNMP_WALK_VALUE
+          parameters:
+          - 1.3.6.1.4.1.12356.101.12.2.4.1.6.{#SNMPINDEX}
+          - '0'
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - '10'
+        master_item:
+          key: fgVpnSslTunnelTable
+        tags:
+        - tag: SSL-VPN
+          value: SSLVPN UpTime
+      - uuid: 7e11c445cc1a40bf9dc51377161a380e
+        name: SSLVPN {#SSLVPN.USERNAME} Connect
+        type: DEPENDENT
+        key: sslvpn.username[fgVpnSslTunnelUserName.{#SNMPINDEX}]
+        value_type: CHAR
+        description: SSLVPN  Connect Monitoring
+        valuemap:
+          name: Username
+        preprocessing:
+        - type: SNMP_WALK_VALUE
+          parameters:
+          - 1.3.6.1.4.1.12356.101.12.2.4.1.3.{#SNMPINDEX}
+          - '0'
+          error_handler: DISCARD_VALUE
+        - type: DISCARD_UNCHANGED_HEARTBEAT
+          parameters:
+          - '10'
+        master_item:
+          key: fgVpnSslTunnelTable
+        tags:
+        - tag: SSLVPN
+          value: SSLVPN UserName
+      master_item:
+        key: fgVpnSslTunnelTable
+      preprocessing:
+      - type: SNMP_WALK_TO_JSON
+        parameters:
+        - '{#SSLVPN.USERNAME}'
+        - 1.3.6.1.4.1.12356.101.12.2.4.1.3
+        - '0'
+        - '{#SSLVPN.SCRIP}'
+        - 1.3.6.1.4.1.12356.101.12.2.4.1.4
+        - '0'
+        - '{#SSLVPN.UPTIM}'
+        - 1.3.6.1.4.1.12356.101.12.2.4.1.6
+        - '0'
+        - '{#SSLVPN.TUNIP}'
+        - 1.3.6.1.4.1.12356.101.12.2.4.1.5
+        - '0'
+    tags:
+    - tag: SSL-VPN
+      value: SSLVPN User
+    macros:
+    - macro: '{$SNMP_COMMUNITY}'
+      value: ''
+    valuemaps:
+    - uuid: 5929f2946faa411d9e72aa504a6a63cc
+      name: Username
+      mappings:
+      - type: REGEXP
+        value: emretsec
+        newvalue: Emre Taskin
+      - type: REGEXP
+        value: emretaskin
+        newvalue: Emre Taskin
+      - type: REGEXP
+        value: hazalo
+        newvalue: Hazal Özlü
+      - type: REGEXP
+        value: emreb
+        newvalue: Emre Baykal
+      - type: REGEXP
+        value: selena
+        newvalue: Selan Ansen
+      - type: REGEXP
+        value: senad
+        newvalue: Sena Danisman
+      - value: adag
+        newvalue: Ada Gökçin
+      - type: REGEXP
+        value: alenk
+        newvalue: Alen Keğeçik
+      - type: REGEXP
+        value: alikayad
+        newvalue: Ali Kaya Deniz
+      - type: REGEXP
+        value: alperd
+        newvalue: Alper Demirbaş
+      - type: REGEXP
+        value: behiyeb
+        newvalue: Behiye Bobaroğlu
+      - type: REGEXP
+        value: caglat
+        newvalue: Çağla Tosun
+      - type: REGEXP
+        value: cemrea
+        newvalue: Cemre Akman
+      - type: REGEXP
+        value: delfino
+        newvalue: Delfin Öğütoğulları
+      - type: REGEXP
+        value: melisnasu
+        newvalue: Melisnas Uzun
+      - type: REGEXP
+        value: meltemo
+        newvalue: Meltem Özer
+      - type: REGEXP
+        value: pelind
+        newvalue: Pelin Denizli
+      - type: REGEXP
+        value: sakirk
+        newvalue: Şakir Karabulut
+      - type: REGEXP
+        value: senemc
+        newvalue: Senem Çelikörslü
+      - type: REGEXP
+        value: sevincb
+        newvalue: Sevinç Büyükçakır
+      - type: REGEXP
+        value: tugayg
+        newvalue: Tugay Görmez
+      - type: REGEXP
+        value: yusra
+        newvalue: Yüsra Akyol
+      - type: REGEXP
+        value: yucelc
+        newvalue: Yücel Civelekoğlu
+      - type: REGEXP
+        value: omeronura
+        newvalue: Omer Onur Akcay
+      - type: REGEXP
+        value: okant
+        newvalue: Okan Topa
+      - type: REGEXP
+        value: huseyink
+        newvalue: Hüseyin Ege Kök
+      - type: REGEXP
+        value: haticev
+        newvalue: Hatice Gülseroğlu Vançin
+      - type: REGEXP
+        value: gizemu
+        newvalue: Gizem Uslu
+      - type: REGEXP
+        value: didemu
+        newvalue: Didem Uraler Çelik
+      - type: REGEXP
+        value: aysenurt
+        newvalue: Ayşenur Topçuoğlu
+      - type: REGEXP
+        value: mkahraman
+        newvalue: Mustafa Kahraman
+      - type: REGEXP
+        value: nilufers
+        newvalue: Nilüfer Şaşmazer
+      - type: REGEXP
+        value: sinemy
+        newvalue: Sinem Yayla
+      - type: REGEXP
+        value: firatr
+        newvalue: Fırat Rüzgar
+      - type: REGEXP
+        value: esmav
+        newvalue: Esma Vargün

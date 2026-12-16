@@ -1,0 +1,66 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: ed03057f6d1240669a487fa99767a9ed
+    name: Windows
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 2fac2e38921a45cba271580724578375
+    template: RDP User Sessions Monitor
+    name: RDP User Sessions Monitor
+    groups:
+    - name: Box
+    - name: Windows
+    items:
+    - uuid: 84ed427db06d47398bd9c2925405f9b6
+      name: RDP Open Sessions
+      key: rdps
+      history: 90d
+      tags:
+      - tag: Application
+        value: Security
+      triggers:
+      - uuid: 3a9834dfa1c34909b94d47309cea1c63
+        expression: last(/RDP User Sessions Monitor/rdps)>0
+        name: Open Sessions on {HOST.NAME}
+        opdata: 'Users: {ITEM.LASTVALUE1}'
+        status: DISABLED
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: ad237c1ad35c434f88d5f15062d8ef1d
+      name: RDP User Sessions
+      key: rdp_users
+      history: 90d
+      value_type: TEXT
+      tags:
+      - tag: Application
+        value: Security
+      triggers:
+      - uuid: 08512f9b154d4891b9ccae756da3e08b
+        expression: find(/RDP User Sessions Monitor/rdp_users,#1,"regexp","^NONE[[:space:]]*$")>0
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/RDP User Sessions Monitor/rdp_users)="NONE"
+        name: RDP Session Active On {HOST.NAME}
+        opdata: 'Users: {ITEM.LASTVALUE1}'
+        priority: DISASTER
+        description: 'Users: {ITEM.LASTVALUE1}'
+        manual_close: 'YES'
+  graphs:
+  - uuid: 58989144b631466983cc32902b326018
+    name: RDP Users
+    show_triggers: 'NO'
+    graph_items:
+    - sortorder: '1'
+      drawtype: GRADIENT_LINE
+      color: 199C0D
+      item:
+        host: RDP User Sessions Monitor
+        key: rdps

@@ -1,0 +1,224 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 47051f6a20b04ba480eaf29b929da699
+    template: Raritan Remote KVM by SNMP
+    name: Raritan Remote KVM by SNMP
+    description: 'Raritan Dominion KX Remote KVM monitoring template for Zabbix 7.4.
+
+      MIB: RemoteKVMDevice-MIB
+
+      Enterprise OID: 1.3.6.1.4.1.13742.3
+
+
+      Configure an SNMPv2 interface on the host. The SNMP community is configured on the host interface, not stored in this template.
+
+
+      Monitors CPU, memory, serial number, power supplies and KVM ports.
+
+      '
+    vendor:
+      name: IT
+      version: 7.4-1
+    groups:
+    - name: Box
+    items:
+    - uuid: aeef572503b14309b1b0ebbe9b71918b
+      name: 'Raritan: CPU utilization'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.13742.3.1.2.0
+      key: raritan.kvm.cpu.util
+      history: 30d
+      units: '%'
+      description: CPU utilization reported by systemUsageCPU.
+      tags:
+      - tag: component
+        value: cpu
+      triggers:
+      - uuid: 6006456b7f844f03a345347cb3098b67
+        expression: min(/Raritan Remote KVM by SNMP/raritan.kvm.cpu.util,5m)>{$RARITAN.CPU.HIGH}
+        name: 'Raritan KVM: High CPU utilization'
+        event_name: 'Raritan KVM: CPU utilization is high (current: {ITEM.LASTVALUE1})'
+        priority: WARNING
+        description: CPU utilization remained above the configured threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: performance
+      - uuid: 07afd17efe854849b9a8c5f10c84afcc
+        expression: nodata(/Raritan Remote KVM by SNMP/raritan.kvm.cpu.util,10m)=1
+        name: 'Raritan KVM: SNMP data unavailable'
+        priority: DISASTER
+        description: No CPU metric has been received over SNMP for 10 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 3a35511f957d441199d7420f7a207f5d
+      name: 'Raritan: Memory utilization'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.13742.3.1.1.0
+      key: raritan.kvm.memory.util
+      history: 30d
+      units: '%'
+      description: Memory utilization reported by systemUsageMemory.
+      tags:
+      - tag: component
+        value: memory
+      triggers:
+      - uuid: bfa6247272c647e99ea4a38e54338ac8
+        expression: min(/Raritan Remote KVM by SNMP/raritan.kvm.memory.util,5m)>{$RARITAN.MEMORY.HIGH}
+        name: 'Raritan KVM: High memory utilization'
+        event_name: 'Raritan KVM: Memory utilization is high (current: {ITEM.LASTVALUE1})'
+        priority: WARNING
+        description: Memory utilization remained above the configured threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: performance
+    - uuid: 74f06fd803684f009a928b00b73e3db7
+      name: 'Raritan: System serial number'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.13742.3.1.5.0
+      key: raritan.kvm.serialnumber
+      delay: 1h
+      history: 90d
+      value_type: CHAR
+      description: System serial number reported by systemSerialNumber.
+      inventory_link: SERIALNO_A
+      tags:
+      - tag: component
+        value: inventory
+    discovery_rules:
+    - uuid: 5307f44a69e94161830d6e1286915c42
+      name: 'Raritan: KVM port discovery'
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#PORTNUMBER},1.3.6.1.4.1.13742.3.1.4.1.2,{#PORTNAME},1.3.6.1.4.1.13742.3.1.4.1.3,{#PORTTYPE},1.3.6.1.4.1.13742.3.1.4.1.4,{#PORTSTATUS},1.3.6.1.4.1.13742.3.1.4.1.5]
+      key: raritan.kvm.port.discovery
+      delay: 1h
+      description: Discovers KVM ports, names, types and status values.
+      item_prototypes:
+      - uuid: 07fb060538874f348fabb1b4203f2b50
+        name: 'Raritan: Port {#PORTNUMBER} name'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.13742.3.1.4.1.3.{#SNMPINDEX}
+        key: raritan.kvm.port.name[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: port
+      - uuid: 905febf234f846e4838fdeb15787e9c2
+        name: 'Raritan: Port {#PORTNUMBER} ({#PORTNAME}) number'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.13742.3.1.4.1.2.{#SNMPINDEX}
+        key: raritan.kvm.port.number[{#SNMPINDEX}]
+        delay: 1h
+        history: 7d
+        trends: '0'
+        tags:
+        - tag: component
+          value: port
+      - uuid: be8dbe9b6f7241ec91e82a3e805eb18f
+        name: 'Raritan: Port {#PORTNUMBER} ({#PORTNAME}) status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.13742.3.1.4.1.5.{#SNMPINDEX}
+        key: raritan.kvm.port.status[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        description: Raw portDataStatus enumeration. Because enum meanings may vary by Raritan firmware generation, the trigger reports changes rather than assuming a specific failure value.
+        tags:
+        - tag: component
+          value: port
+        - tag: port
+          value: '{#PORTNUMBER}'
+        trigger_prototypes:
+        - uuid: 236b2e5433324530aec0428e882c4850
+          expression: change(/Raritan Remote KVM by SNMP/raritan.kvm.port.status[{#SNMPINDEX}])<>0
+          name: 'Raritan KVM: Port {#PORTNUMBER} ({#PORTNAME}) status changed'
+          event_name: 'Raritan KVM: Port {#PORTNUMBER} ({#PORTNAME}) status changed to {ITEM.LASTVALUE1}'
+          priority: INFO
+          description: The raw portDataStatus value changed. The event clears after the next unchanged poll.
+          manual_close: 'YES'
+          tags:
+          - tag: component
+            value: port
+          - tag: scope
+            value: notice
+      - uuid: 88ee3819093f489383ec0f49825e4aeb
+        name: 'Raritan: Port {#PORTNUMBER} ({#PORTNAME}) type'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.13742.3.1.4.1.4.{#SNMPINDEX}
+        key: raritan.kvm.port.type[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: port
+    - uuid: a439ceb9b62d4c73b689acafe2c324b8
+      name: 'Raritan: Power supply discovery'
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#PSUNUMBER},1.3.6.1.4.1.13742.3.1.3.1.1,{#PSUPOWERON},1.3.6.1.4.1.13742.3.1.3.1.2]
+      key: raritan.kvm.psu.discovery
+      delay: 1h
+      description: Discovers Raritan power supplies.
+      item_prototypes:
+      - uuid: e2ed633ce0c34a01be1c7a2a06402683
+        name: 'Raritan: Power supply {#PSUNUMBER} status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.13742.3.1.3.1.2.{#SNMPINDEX}
+        key: raritan.kvm.psu.status[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        description: 'SNMP TruthValue: true(1), false(2).'
+        valuemap:
+          name: Raritan SNMP TruthValue
+        tags:
+        - tag: component
+          value: power
+        - tag: psu
+          value: '{#PSUNUMBER}'
+        trigger_prototypes:
+        - uuid: adc9edeac4f843978242fbbf952274eb
+          expression: last(/Raritan Remote KVM by SNMP/raritan.kvm.psu.status[{#SNMPINDEX}])<>1
+          name: 'Raritan KVM: Power supply {#PSUNUMBER} is not powered'
+          priority: DISASTER
+          description: The Raritan power supply reports SNMP TruthValue false.
+          manual_close: 'YES'
+          tags:
+          - tag: component
+            value: power
+          - tag: scope
+            value: availability
+    tags:
+    - tag: class
+      value: network
+    - tag: target
+      value: raritan-kvm
+    macros:
+    - macro: '{$RARITAN.CPU.HIGH}'
+      value: '85'
+      description: CPU utilization warning threshold in percent.
+    - macro: '{$RARITAN.MEMORY.HIGH}'
+      value: '85'
+      description: Memory utilization warning threshold in percent.
+    valuemaps:
+    - uuid: 0649cd428e4940329abc1e16cc460abe
+      name: Raritan SNMP TruthValue
+      mappings:
+      - value: '1'
+        newvalue: True / Powered
+      - value: '2'
+        newvalue: False / Not powered

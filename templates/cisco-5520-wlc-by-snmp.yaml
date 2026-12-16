@@ -1,0 +1,368 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 68a88c4029a342cc9896327604b6a30a
+    template: Cisco 5520 WLC by SNMP
+    name: Cisco 5520 WLC by SNMP
+    description: 'Standalone SNMP template for Cisco 5520 AireOS Wireless LAN Controller.
+
+      Uses SNMPv2-MIB, ENTITY-MIB, AIRESPACE-WIRELESS-MIB and CISCO-LWAPP-AP-MIB numeric OIDs.
+
+
+      Configure an SNMP interface on the host. The template does not store the SNMP community; use the host SNMP interface credentials.
+
+
+      AP discovery uses cLApName. Joined AP entries disappear from the table when an AP loses association with the controller.
+
+
+      Version 3 adds ENTITY-MIB based Access point inventory discovery for AP model, hardware revision, software revision, serial number and physical description.
+
+
+      Version 4 fixes Joined access points: bsnAPTable is not a scalar. The item now walks bsnAPName and counts returned rows.
+
+      '
+    groups:
+    - name: Box
+    - name: Cisco
+    items:
+    - uuid: 823cf73f1cda4e10b83eb626841ae11e
+      name: Joined access points
+      type: SNMP_AGENT
+      snmp_oid: walk[1.3.6.1.4.1.14179.2.2.1.1.3]
+      key: cisco.wlc.ap.count
+      delay: 2m
+      history: 30d
+      description: Number of joined APs, calculated by counting bsnAPName rows in AIRESPACE-WIRELESS-MIB. The previous scalar OID pointed to the AP table and was unsupported.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - "var text = value.trim();\nif (text === '') {\n    return 0;\n}\nvar lines = text.split(/\\r?\\n/);\nvar count = 0;\nfor (var i = 0;  i < lines.length; i++) {\n    if (lines[i].trim() !== '') {\n        count++;\n    }\n}\nreturn count;\n"
+      tags:
+      - tag: component
+        value: wireless
+      triggers:
+      - uuid: a421e2c980444999a8f070d7252501cf
+        expression: last(/Cisco 5520 WLC by SNMP/cisco.wlc.ap.count)<{$WLC.AP.MIN}
+        name: 'Cisco WLC: Joined AP count is below {$WLC.AP.MIN}'
+        priority: DISASTER
+        description: Set {$WLC.AP.MIN} to the minimum expected joined AP count.
+        manual_close: 'YES'
+    - uuid: 42b31c77c9934390820ad7965ac9427f
+      name: Associated wireless clients
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.14179.2.1.5.0
+      key: cisco.wlc.client.count
+      delay: 2m
+      history: 30d
+      description: Number of currently associated wireless clients (bsnMobileStationCount).
+      tags:
+      - tag: component
+        value: wireless
+    - uuid: 7358d3e89aa6418aa46c03a91bb8c332
+      name: System contact
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.4.0
+      key: system.contact[sysContact.0]
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: CONTACT
+      tags:
+      - tag: component
+        value: system
+    - uuid: e5039f24d5fc48b6bcc2b3eac9448478
+      name: System description
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.1.0
+      key: system.descr[sysDescr.0]
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: OS_FULL
+      tags:
+      - tag: component
+        value: system
+    - uuid: 0ffdf7a454084e2fb2bf69d0d7dd0298
+      name: System location
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.6.0
+      key: system.location[sysLocation.0]
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: LOCATION
+      tags:
+      - tag: component
+        value: system
+    - uuid: c910f3039d434e6d940d414db424c4d3
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.5.0
+      key: system.name[sysName.0]
+      delay: 15m
+      history: 7d
+      value_type: CHAR
+      inventory_link: NAME
+      tags:
+      - tag: component
+        value: system
+    - uuid: b65bced3727a4740a3c84918062e163f
+      name: System object ID
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.2.0
+      key: system.objectid[sysObjectID.0]
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: TYPE
+      tags:
+      - tag: component
+        value: system
+    - uuid: a78c8eb6d0764925af190d6d7c4c6f56
+      name: System uptime
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.3.0
+      key: system.uptime[sysUpTime.0]
+      history: 30d
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: bd7a312273464f3bab826b2832586561
+        expression: last(/Cisco 5520 WLC by SNMP/system.uptime[sysUpTime.0])<10m
+        name: 'Cisco WLC: Controller has been restarted'
+        priority: WARNING
+        description: Controller uptime is below 10 minutes.
+        manual_close: 'YES'
+    - uuid: ec3cdb600a784f47a608f14f3a466222
+      name: SNMP availability
+      type: ZABBIX_ACTIVE
+      key: zabbix[host,snmp,available]
+      history: 7d
+      trends: '0'
+      description: Availability of the host SNMP interface as seen by Zabbix server/proxy.
+      valuemap:
+        name: SNMP availability
+      tags:
+      - tag: component
+        value: health
+      triggers:
+      - uuid: 23c6fbbbfab9489a8b73a61e2af719b8
+        expression: max(/Cisco 5520 WLC by SNMP/zabbix[host,snmp,available],{$SNMP.TIMEOUT})=0
+        name: 'Cisco WLC: No SNMP data collection'
+        priority: DISASTER
+        description: Zabbix cannot collect data from the SNMP interface.
+        manual_close: 'YES'
+    discovery_rules:
+    - uuid: 4f6ff68694ed4465abf6166b5d41fe5d
+      name: Access point discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#AP.NAME},1.3.6.1.4.1.9.9.513.1.1.1.1.5]
+      key: cisco.wlc.ap.discovery
+      delay: 15m
+      description: Discovers APs joined to the controller using CISCO-LWAPP-AP-MIB::cLApName. The SNMP table index is the AP system MAC address.
+      item_prototypes:
+      - uuid: cee358a737cf4451bda7b56a894657fd
+        name: 'AP {#AP.NAME}: LWAPP uptime'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.9.9.513.1.1.1.1.7.{#SNMPINDEX}
+        key: cisco.wlc.ap.lwapp.uptime[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: uptime
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '0.01'
+        tags:
+        - tag: ap
+          value: '{#AP.NAME}'
+        - tag: component
+          value: access-point
+      - uuid: 6ce363eb257e4257a27bd76f4b50df56
+        name: 'AP {#AP.NAME}: Name'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.9.9.513.1.1.1.1.5.{#SNMPINDEX}
+        key: cisco.wlc.ap.name[{#SNMPINDEX}]
+        delay: 15m
+        history: 7d
+        value_type: CHAR
+        tags:
+        - tag: ap
+          value: '{#AP.NAME}'
+        - tag: component
+          value: access-point
+      - uuid: b88d836bf6234345b4ccbd8afc0ff95b
+        name: 'AP {#AP.NAME}: Power status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.9.9.513.1.1.1.1.19.{#SNMPINDEX}
+        key: cisco.wlc.ap.power.status[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        tags:
+        - tag: ap
+          value: '{#AP.NAME}'
+        - tag: component
+          value: access-point
+      - uuid: 9d8176b28c1d489daa629c38212858d0
+        name: 'AP {#AP.NAME}: Last reboot reason'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.9.9.513.1.1.1.1.16.{#SNMPINDEX}
+        key: cisco.wlc.ap.reboot.reason[{#SNMPINDEX}]
+        delay: 15m
+        history: 30d
+        tags:
+        - tag: ap
+          value: '{#AP.NAME}'
+        - tag: component
+          value: access-point
+      - uuid: 8cd571adedac4769a4bad6d4c1d2500b
+        name: 'AP {#AP.NAME}: Uptime'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.9.9.513.1.1.1.1.6.{#SNMPINDEX}
+        key: cisco.wlc.ap.uptime[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: uptime
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '0.01'
+        tags:
+        - tag: ap
+          value: '{#AP.NAME}'
+        - tag: component
+          value: access-point
+        trigger_prototypes:
+        - uuid: 33ae168428d84373985c9fb8888717af
+          expression: last(/Cisco 5520 WLC by SNMP/cisco.wlc.ap.uptime[{#SNMPINDEX}])<10m
+          name: 'Cisco WLC: AP {#AP.NAME} has recently restarted'
+          priority: WARNING
+          manual_close: 'YES'
+    - uuid: 34b03077403541cf86a9be9fd6579003
+      name: Access point inventory discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#AP.DESCR},1.3.6.1.2.1.47.1.1.1.1.2,{#AP.MODEL},1.3.6.1.2.1.47.1.1.1.1.7,{#AP.HWREV},1.3.6.1.2.1.47.1.1.1.1.8,{#AP.SWREV},1.3.6.1.2.1.47.1.1.1.1.10,{#AP.SERIAL},1.3.6.1.2.1.47.1.1.1.1.11]
+      key: cisco.wlc.ap.inventory.discovery
+      delay: 1h
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#AP.DESCR}'
+          value: (?i).*access point.*
+      description: Discovers Cisco access points from ENTITY-MIB. This is a separate LLD rule because ENTITY-MIB uses entPhysicalIndex values, while CISCO-LWAPP-AP-MIB uses AP MAC-based indexes.
+      item_prototypes:
+      - uuid: b1e43ee511bf41d9935650b4f2e64b17
+        name: 'AP {#AP.SERIAL}: Description'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.47.1.1.1.1.2.{#SNMPINDEX}
+        key: cisco.wlc.ap.inventory.descr[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: ap-model
+          value: '{#AP.MODEL}'
+        - tag: ap-serial
+          value: '{#AP.SERIAL}'
+        - tag: component
+          value: access-point
+      - uuid: 23802feaf01e4bcf9344a466097940df
+        name: 'AP {#AP.SERIAL}: Hardware revision'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.47.1.1.1.1.8.{#SNMPINDEX}
+        key: cisco.wlc.ap.inventory.hwrev[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: ap-model
+          value: '{#AP.MODEL}'
+        - tag: ap-serial
+          value: '{#AP.SERIAL}'
+        - tag: component
+          value: access-point
+      - uuid: c1537493229c4ad2947b20e2906cd6bb
+        name: 'AP {#AP.SERIAL}: Model'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.47.1.1.1.1.7.{#SNMPINDEX}
+        key: cisco.wlc.ap.inventory.model[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: ap-model
+          value: '{#AP.MODEL}'
+        - tag: ap-serial
+          value: '{#AP.SERIAL}'
+        - tag: component
+          value: access-point
+      - uuid: ed4be25d13d94ba3bebe140c4385b21b
+        name: 'AP {#AP.SERIAL}: Serial number'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.47.1.1.1.1.11.{#SNMPINDEX}
+        key: cisco.wlc.ap.inventory.serial[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: ap-model
+          value: '{#AP.MODEL}'
+        - tag: ap-serial
+          value: '{#AP.SERIAL}'
+        - tag: component
+          value: access-point
+      - uuid: 0cb5e19cd2734a6a85b42a13ccd35869
+        name: 'AP {#AP.SERIAL}: Software revision'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.47.1.1.1.1.10.{#SNMPINDEX}
+        key: cisco.wlc.ap.inventory.swrev[{#SNMPINDEX}]
+        delay: 1h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: ap-model
+          value: '{#AP.MODEL}'
+        - tag: ap-serial
+          value: '{#AP.SERIAL}'
+        - tag: component
+          value: access-point
+    tags:
+    - tag: class
+      value: network
+    - tag: target
+      value: cisco-wlc
+    macros:
+    - macro: '{$SNMP.TIMEOUT}'
+      value: 5m
+      description: How long SNMP unavailability must persist before an alert.
+    - macro: '{$WLC.AP.MIN}'
+      value: '1'
+      description: Minimum expected number of joined access points.
+    valuemaps:
+    - uuid: 9c84bcb33cab4dd3ae3005f5240f52c9
+      name: SNMP availability
+      mappings:
+      - value: '0'
+        newvalue: Not available
+      - value: '1'
+        newvalue: Available
+      - value: '2'
+        newvalue: Unknown

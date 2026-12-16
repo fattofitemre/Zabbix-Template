@@ -1,0 +1,501 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  - uuid: e2b3319991da48a4ac8403addc8c8184
+    name: Cisco CUCM
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 648dbb74430548e18137b8adeca65296
+    template: Cisco C8300 Voice Gateway by SNMP
+    name: Cisco C8300 Voice Gateway by SNMP
+    description: 'Cisco Catalyst 8300 / IOS XE voice gateway monitoring via SNMPv2.
+
+      Generated from the SNMP walk of VKVCUBE01..org.tr (172.16.40.7).
+
+      Covers system health, physical interfaces, VoIP peers, ENTITY-MIB inventory and ENTITY-SENSOR-MIB sensors.
+
+      Set {$SNMP_COMMUNITY} on the host or template. The host must have an SNMP interface.
+
+      '
+    groups:
+    - name: Box
+    - name: Cisco
+    - name: Cisco CUCM
+    items:
+    - uuid: 670e7bbb98934f1782da3310a628badc
+      name: ICMP input errors
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.5.2.0
+      key: cisco.icmp.in.errors
+      delay: 5m
+      history: 7d
+      preprocessing:
+      - type: CHANGE_PER_SECOND
+      tags:
+      - tag: component
+        value: network
+    - uuid: dce7c8fbfc334a7a984ab96927c70a1f
+      name: SNMP agent availability
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.3.0
+      key: cisco.snmp.available
+      history: 7d
+      trends: '0'
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: fb582f6045af4f629c629b387f60bcb3
+        expression: nodata(/Cisco C8300 Voice Gateway by SNMP/cisco.snmp.available,{$SNMP.TIMEOUT})=1
+        name: 'Cisco C8300: SNMP agent is unavailable'
+        priority: DISASTER
+        description: No SNMP uptime value has been received during {$SNMP.TIMEOUT}.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: f1d4e5060bd14b3e83b97c422eb5e642
+      name: System contact
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.4.0
+      key: system.contact
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: CONTACT
+      tags:
+      - tag: component
+        value: system
+    - uuid: 29d27fba130a48bb98a9e535e7ea3a88
+      name: System description
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.1.0
+      key: system.descr
+      delay: 1h
+      history: 7d
+      value_type: TEXT
+      inventory_link: OS_FULL
+      tags:
+      - tag: component
+        value: system
+    - uuid: ed6180712a16409691a5400b59379a1b
+      name: System location
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.6.0
+      key: system.location
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: LOCATION
+      tags:
+      - tag: component
+        value: system
+    - uuid: 335d1a2fcd134923890b3d076225367c
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.5.0
+      key: system.name
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: NAME
+      tags:
+      - tag: component
+        value: system
+    - uuid: fcf130593001428bb5a6b06ff42c008b
+      name: System object ID
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.2.0
+      key: system.objectid
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    discovery_rules:
+    - uuid: 3699857591504933819879f4cdb61aad
+      name: Hardware inventory discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#ENTNAME},.1.3.6.1.2.1.47.1.1.1.1.7,{#ENTDESCR},.1.3.6.1.2.1.47.1.1.1.1.2,{#ENTCLASS},.1.3.6.1.2.1.47.1.1.1.1.5]
+      key: entity.inventory.discovery
+      delay: 6h
+      filter:
+        conditions:
+        - macro: '{#ENTCLASS}'
+          value: ^(3|5|6|7|9|10|11)$
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 4a81d1723500402ca4d7e98fdfe9d22f
+        name: 'Hardware {#ENTNAME}: Model name'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.13.{#SNMPINDEX}
+        key: entity.model[{#SNMPINDEX}]
+        delay: 6h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+        - tag: hardware
+          value: '{#ENTNAME}'
+      - uuid: a2cc65a3548045a5a11a3bfdc0d42e48
+        name: 'Hardware {#ENTNAME}: Serial number'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.11.{#SNMPINDEX}
+        key: entity.serial[{#SNMPINDEX}]
+        delay: 6h
+        history: 30d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+        - tag: hardware
+          value: '{#ENTNAME}'
+      - uuid: a3770ad5e1f64874b17b540542cfce9a
+        name: 'Hardware {#ENTNAME}: Operational state'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.131.1.1.1.3.{#SNMPINDEX}
+        key: entity.state.oper[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: ENTITY-STATE-MIB::entStateOper
+        tags:
+        - tag: component
+          value: hardware
+        - tag: hardware
+          value: '{#ENTNAME}'
+        trigger_prototypes:
+        - uuid: f81ed9ab210a4365aca3f6295d8c327a
+          expression: last(/Cisco C8300 Voice Gateway by SNMP/entity.state.oper[{#SNMPINDEX}])<>2 and last(/Cisco C8300 Voice Gateway by SNMP/entity.state.oper[{#SNMPINDEX}])<>3 and last(/Cisco C8300 Voice Gateway by SNMP/entity.state.oper[{#SNMPINDEX}])<>4
+          name: 'Hardware {#ENTNAME}: Abnormal operational state'
+          priority: DISASTER
+          manual_close: 'YES'
+          tags:
+          - tag: scope
+            value: availability
+    - uuid: 2747791bbd534bf8a4aa8915fc2d39e3
+      name: Environmental sensor discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SENSORNAME},.1.3.6.1.2.1.47.1.1.1.1.7,{#SENSORTYPE},.1.3.6.1.2.1.99.1.1.1.1,{#SENSORSCALE},.1.3.6.1.2.1.99.1.1.1.2]
+      key: entity.sensor.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 095fe5fdf71e46a9a8f715a21529dcda
+        name: 'Sensor {#SENSORNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.99.1.1.1.5.{#SNMPINDEX}
+        key: entity.sensor.status[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: ENTITY-SENSOR-MIB::entPhySensorOperStatus
+        tags:
+        - tag: component
+          value: sensor
+        - tag: sensor
+          value: '{#SENSORNAME}'
+        trigger_prototypes:
+        - uuid: f896aec2726e4812ba1e452aa6e8e649
+          expression: last(/Cisco C8300 Voice Gateway by SNMP/entity.sensor.status[{#SNMPINDEX}])<>1
+          name: 'Sensor {#SENSORNAME}: Sensor is not operational'
+          priority: HIGH
+          tags:
+          - tag: scope
+            value: availability
+      - uuid: 97f6ba3e712440a38414bb28fb39bc36
+        name: 'Sensor {#SENSORNAME}: Value'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.99.1.1.1.4.{#SNMPINDEX}
+        key: entity.sensor.value[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        value_type: FLOAT
+        description: Raw ENTITY-SENSOR-MIB value. Type={#SENSORTYPE}, scale={#SENSORSCALE}. Scale is normalized by JavaScript preprocessing.
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - 'var scale = Number(''{#SENSORSCALE}'');
+
+            var factors = {1:1e-24,2:1e-21,3:1e-18,4:1e-15,5:1e-12,6:1e-9,7:1e-6,8:1e-3,9:1,10:1e3,11:1e6,12:1e9,13:1e12,14:1e15,15:1e18,16:1e21,17:1e24};
+
+            return Number(value) * (factors[scale] || 1);
+
+            '
+        tags:
+        - tag: component
+          value: sensor
+        - tag: sensor
+          value: '{#SENSORNAME}'
+        - tag: sensor_type
+          value: '{#SENSORTYPE}'
+    - uuid: 8a7ab0cf198e47268ba3d0a8c1dcbb6c
+      name: Physical interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFNAME},.1.3.6.1.2.1.31.1.1.1.1,{#IFDESCR},.1.3.6.1.2.1.2.2.1.2,{#IFTYPE},.1.3.6.1.2.1.2.2.1.3,{#IFALIAS},.1.3.6.1.2.1.31.1.1.1.18]
+      key: net.if.discovery.physical
+      delay: 1h
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#IFNAME}'
+          value: '{$NET.IF.IFNAME.MATCHES}'
+        - macro: '{#IFNAME}'
+          value: '{$NET.IF.IFNAME.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#IFTYPE}'
+          value: ^6$
+      lifetime: 30d
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: 7d
+      item_prototypes:
+      - uuid: cba2b1fa3fed4a3c892775192623182b
+        name: 'Interface {#IFNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}
+        key: net.if.admin[ifAdminStatus.{#SNMPINDEX}]
+        delay: 5m
+        history: 7d
+        valuemap:
+          name: IF-MIB::ifAdminStatus
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 6d5cfad3cda04615b0d7ac3ace713f1d
+        name: 'Interface {#IFNAME}: Inbound errors'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}
+        key: net.if.in.errors[ifInErrors.{#SNMPINDEX}]
+        history: 7d
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+        trigger_prototypes:
+        - uuid: 85e2b2fb967e43c4907cad474cd3da94
+          expression: min(/Cisco C8300 Voice Gateway by SNMP/net.if.in.errors[ifInErrors.{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN}
+          name: 'Interface {#IFNAME}: High inbound error rate'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+      - uuid: 2d3b304352854e2a9cfa1f7598aad16b
+        name: 'Interface {#IFNAME}: Inbound traffic'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}
+        key: net.if.in[ifHCInOctets.{#SNMPINDEX}]
+        history: 7d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 0a970192142847e396490f8913b35b32
+        name: 'Interface {#IFNAME}: Outbound errors'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}
+        key: net.if.out.errors[ifOutErrors.{#SNMPINDEX}]
+        history: 7d
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+        trigger_prototypes:
+        - uuid: 5bc4a498151443658631235582a86f94
+          expression: min(/Cisco C8300 Voice Gateway by SNMP/net.if.out.errors[ifOutErrors.{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN}
+          name: 'Interface {#IFNAME}: High outbound error rate'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+      - uuid: c8d3210f81e644d7ad470de8f17478c1
+        name: 'Interface {#IFNAME}: Outbound traffic'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}
+        key: net.if.out[ifHCOutOctets.{#SNMPINDEX}]
+        history: 7d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: e78952479741403383b2fa8105dfbb71
+        name: 'Interface {#IFNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}
+        key: net.if.status[ifOperStatus.{#SNMPINDEX}]
+        history: 7d
+        valuemap:
+          name: IF-MIB::ifOperStatus
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+      trigger_prototypes:
+      - uuid: 4056f2fb29b7407f89780168678327cf
+        expression: last(/Cisco C8300 Voice Gateway by SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])=2 and last(/Cisco C8300 Voice Gateway by SNMP/net.if.admin[ifAdminStatus.{#SNMPINDEX}])=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco C8300 Voice Gateway by SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])=1 or last(/Cisco C8300 Voice Gateway by SNMP/net.if.admin[ifAdminStatus.{#SNMPINDEX}])<>1
+        name: 'Interface {#IFNAME}: Link down'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 130962e8d91249bd99e3ba428316a902
+      name: VoIP peer discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#PEERNAME},.1.3.6.1.2.1.31.1.1.1.1,{#IFTYPE},.1.3.6.1.2.1.2.2.1.3]
+      key: voice.peer.discovery
+      delay: 1h
+      filter:
+        conditions:
+        - macro: '{#IFTYPE}'
+          value: ^104$
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 5a7c766eeb2b45b8b127802fd15e57b3
+        name: 'VoIP peer {#PEERNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}
+        key: voice.peer.admin[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: IF-MIB::ifAdminStatus
+        tags:
+        - tag: component
+          value: voice
+        - tag: peer
+          value: '{#PEERNAME}'
+      - uuid: 9c6ed2cd80b74936a4ad74e6528ba315
+        name: 'VoIP peer {#PEERNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}
+        key: voice.peer.status[{#SNMPINDEX}]
+        history: 30d
+        valuemap:
+          name: IF-MIB::ifOperStatus
+        tags:
+        - tag: component
+          value: voice
+        - tag: peer
+          value: '{#PEERNAME}'
+      trigger_prototypes:
+      - uuid: 33be35d643f640f6a1f4111d0790fb42
+        expression: last(/Cisco C8300 Voice Gateway by SNMP/voice.peer.status[{#SNMPINDEX}])=2 and last(/Cisco C8300 Voice Gateway by SNMP/voice.peer.admin[{#SNMPINDEX}])=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco C8300 Voice Gateway by SNMP/voice.peer.status[{#SNMPINDEX}])=1 or last(/Cisco C8300 Voice Gateway by SNMP/voice.peer.admin[{#SNMPINDEX}])<>1
+        name: 'VoIP peer {#PEERNAME}: Peer is down'
+        priority: HIGH
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    macros:
+    - macro: '{$IF.ERRORS.WARN}'
+      value: '1'
+      description: Interface error packets per second warning threshold.
+    - macro: '{$NET.IF.IFNAME.MATCHES}'
+      value: ^.*$
+    - macro: '{$NET.IF.IFNAME.NOT_MATCHES}'
+      value: (^Nu|^Vo|^VoiceOverIpPeer|^SE)
+    - macro: '{$SNMP.TIMEOUT}'
+      value: 5m
+      description: Time without SNMP data before availability alarm.
+    - macro: '{$SNMP_COMMUNITY}'
+      value: ''
+      description: SNMPv2 community. Override with a secret host macro when possible.
+    valuemaps:
+    - uuid: f68d55e4399541eea479ff17bddeed50
+      name: ENTITY-SENSOR-MIB::entPhySensorOperStatus
+      mappings:
+      - value: '1'
+        newvalue: ok
+      - value: '2'
+        newvalue: unavailable
+      - value: '3'
+        newvalue: nonoperational
+    - uuid: d4d85859157d471f9d1903ad1c794225
+      name: ENTITY-STATE-MIB::entStateOper
+      mappings:
+      - value: '1'
+        newvalue: unknown
+      - value: '2'
+        newvalue: disabled
+      - value: '3'
+        newvalue: enabled
+      - value: '4'
+        newvalue: testing
+      - value: '5'
+        newvalue: starting
+      - value: '6'
+        newvalue: stopping
+      - value: '7'
+        newvalue: unavailable
+      - value: '8'
+        newvalue: dependency
+    - uuid: 37e3bf35038e43f99faf6185c8c2134b
+      name: IF-MIB::ifAdminStatus
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+    - uuid: ba111047ec1f4a438d2b219a8be947b6
+      name: IF-MIB::ifOperStatus
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+      - value: '4'
+        newvalue: unknown
+      - value: '5'
+        newvalue: dormant
+      - value: '6'
+        newvalue: notPresent
+      - value: '7'
+        newvalue: lowerLayerDown

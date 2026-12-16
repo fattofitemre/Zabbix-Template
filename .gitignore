@@ -1,0 +1,7 @@
+# Raw Zabbix exports may contain production credentials.
+zbx_export_templates.yaml
+*_private.yaml
+
+# Python cache files.
+__pycache__/
+*.py[cod]

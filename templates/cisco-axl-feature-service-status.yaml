@@ -1,0 +1,347 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  - uuid: e2b3319991da48a4ac8403addc8c8184
+    name: Cisco CUCM
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 94607ddc99ff46eea99dec7d40483e4b
+    template: Cisco AXL Feature Service Status
+    name: Cisco AXL Feature Service Status
+    description: CUCM SOAP monitoring. Define API username and secret password at host level; test the XML response before enabling service alerts.
+    groups:
+    - name: Box
+    - name: Cisco
+    - name: Cisco CUCM
+    items:
+    - uuid: a82ecf07c2674145adb83909c24645c4
+      name: Cisco CallManager
+      type: DEPENDENT
+      key: axlCUCMserviceCallManager
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco CallManager"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: 8660b013261844f9b014fd4f240ca55f
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceCallManager)=0
+        name: Cisco AXL Feature Service  Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: e963d9cb047b4f74b151655e2c033683
+      name: Service A Cisco DB
+      type: DEPENDENT
+      key: axlCUCMserviceCiscoDB
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="A Cisco DB"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: 1d54b9858bcc4ed48a4f71269e40658f
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceCiscoDB)=0
+        name: Cisco CUCM Service A Cisco DB Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 7f3e340f96e14f6d962b41d97339f722
+      name: Cisco CTIManager
+      type: DEPENDENT
+      key: axlCUCMserviceCTIManager
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco CTIManager"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: 63aa5d1ac9734a3f888e15e757990d75
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceCTIManager)=0
+        name: Cisco CUCM CTIManager Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: df5976e179fe48efaf6d9120680d85ab
+      name: Cisco Database Layer Monitor
+      type: DEPENDENT
+      key: axlCUCMserviceDatabaseLayerMonitor
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco Database Layer Monitor"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: 5898557768fc4888a5c2dd5fe6f3ddad
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceDatabaseLayerMonitor)=0
+        name: Cisco CUCM Database Layer Monitor Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 1e7a1032342247428c6a480194e61df4
+      name: Cisco DHCP Monitor Service
+      type: DEPENDENT
+      key: axlCUCMserviceDHCP
+      history: 7d
+      trends: '0'
+      status: DISABLED
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco DHCP Monitor Service"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: df4474b3281840adbaca5a20d89377d5
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceDHCP)=0
+        name: Cisco CUCM DHCP Monitor Service Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: a45def6ab5d648ce856b9cbf88b1338e
+      name: Cisco Push Notification Service
+      type: DEPENDENT
+      key: axlCUCMservicePUSH
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco Push Notification Service"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: 7303b48353864fafbe79a3f74f352614
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMservicePUSH)=0
+        name: Cisco CUCM Push Notification Service Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 707d4ebec95d4ad58821c960c707d3ca
+      name: A Cisco DB Replicator
+      type: DEPENDENT
+      key: axlCUCMserviceReplicator
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="A Cisco DB Replicator"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: bdc362220a8f472498115d5bd9741d05
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceReplicator)=0
+        name: Cisco CUCM DB Replicator Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 9c2f73f0a49a4005b14a684b66bbfdef
+      name: Cisco IP Voice Media Streaming App
+      type: DEPENDENT
+      key: axlCUCMserviceStreamingApp
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco IP Voice Media Streaming App"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: 0d5aa291762a435ebd88f8562d895282
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceStreamingApp)=0
+        name: Cisco CUCM IP Voice Media Streaming App Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 35540b1a4d4b427eaed96f9f3a7760bb
+      name: Cisco Tftp
+      type: DEPENDENT
+      key: axlCUCMserviceTftp
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: Service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco Tftp"]/*[local-name()="ServiceStatus"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v=value.trim().toLowerCase(); if(v==="started"||v==="1") return 1; if(v==="stopped"||v==="0") return 0; throw "Service status missing or unknown: "+value;'
+      master_item:
+        key: axl_ServiceStatusXML
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+      triggers:
+      - uuid: 76fb600ae49b468da64830e841e2a974
+        expression: last(/Cisco AXL Feature Service Status/axlCUCMserviceTftp)=0
+        name: Cisco CUCM Tftp Down
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 7a5afa0b6af24f26a86ad905d0576ecb
+      name: Service Status getXML
+      type: HTTP_AGENT
+      key: axl_ServiceStatusXML
+      delay: 30s
+      history: 1d
+      value_type: TEXT
+      authtype: BASIC
+      username: '{$ZABBIX_APIUSER_UC}'
+      password: '{$ZABBIX_APIPASS_UC}'
+      url: https://{HOST.IP}:8443/controlcenterservice/services/ControlCenterServicesPort
+      post_type: XML
+      posts: "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:soap=\"http://schemas.cisco.com/ast/soap\" >\n   <soapenv:Header/>\n   <soapenv:Body>\n      <soap:soapGetServiceStatus>\n        <ServiceStatus></ServiceStatus>\n       </soap:soapGetServiceStatus>\n   </soapenv:Body>\n</soapenv:Envelope>\n"
+      headers:
+      - name: SOAPAction
+        value: '"http://schemas.cisco.com/ast/soap/action/#ControlCenterServicesPort#soapGetServiceStatus"'
+      - name: Content-Type
+        value: text/xml; charset=utf-8
+      request_method: POST
+      tags:
+      - tag: Application
+        value: AXL Feature Service Status
+    macros:
+    - macro: '{$ZABBIX_APIPASS_UC}'
+      type: SECRET_TEXT
+      description: Set at host level after import.
+    - macro: '{$ZABBIX_APIUSER_UC}'
+    valuemaps:
+    - uuid: 7af2399182b04955a3700ad4d0c2acd3
+      name: Service state
+      mappings:
+      - value: '0'
+        newvalue: Down
+      - value: '1'
+        newvalue: Up
+  graphs:
+  - uuid: 5877c612a3744ca387104e86b228300e
+    name: Service Status
+    graph_items:
+    - color: 199C0D
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMserviceReplicator
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMserviceCallManager
+    - sortorder: '2'
+      color: 2774A4
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMserviceCTIManager
+    - sortorder: '3'
+      color: F7941D
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMserviceDatabaseLayerMonitor
+    - sortorder: '4'
+      color: 6C59DC
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMserviceStreamingApp
+    - sortorder: '5'
+      color: C7A72D
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMservicePUSH
+    - sortorder: '6'
+      color: BA2A5D
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMserviceTftp
+    - sortorder: '7'
+      color: F230E0
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL Feature Service Status
+        key: axlCUCMserviceCiscoDB

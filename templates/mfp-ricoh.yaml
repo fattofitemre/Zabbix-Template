@@ -1,0 +1,27 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 60f1dce8720d41eab748470cd7d4746e
+    name: Printers
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 24415fcb22d74cdea2fc40a95e1943e2
+    template: MFP Ricoh
+    name: MFP Ricoh
+    groups:
+    - name: Box
+    - name: Printers
+    dashboards:
+    - uuid: e36f14e042374be2b8ecf37b8e8e76ac
+      name: Ricoh Total Information
+      auto_start: 'YES'
+      pages:
+      - {}

@@ -1,0 +1,341 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: e5e24234980a4eb6ba5945412cc8ba27
+    name: Fortigate
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: bd14049ef633463381440f63356b19ec
+    template: FortiGate 100F SNMP
+    name: FortiGate 100F SNMP
+    description: 'FortiGate 100F SNMP template generated from the actual SNMP walks supplied for TECHFW. Numeric OIDs are used to avoid MIB dependencies. Observed device: FortiGate-100F, FortiOS v7.6.7 build 3704, standalone mode, 47 interfaces. Configure the Zabbix host SNMP interface separately. Corrected mapping: OID 1.3.6.1.4.1.12356.101.4.1.38.0 is BIOS Security Level on FortiOS 7.6.x; the previous conserve-mode interpretation was removed.'
+    groups:
+    - name: Box
+    - name: Fortigate
+    items:
+    - uuid: 7d69069da5644e4690b991609d2637f9
+      name: BIOS Security Level
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.4.1.38.0
+      key: fortigate.bios.security.level
+      delay: 1h
+      history: 7d
+      trends: 90d
+      description: FortiOS 7.6.x BIOS Security Level. This OID must not be interpreted as conserve mode.
+      tags:
+      - tag: component
+        value: system
+    - uuid: bdf6ad8b4d264508b0b1c203dfe83b08
+      name: CPU utilization
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.4.1.3.0
+      key: fortigate.cpu.util
+      history: 7d
+      trends: 90d
+      units: '%'
+      tags:
+      - tag: component
+        value: cpu
+      triggers:
+      - uuid: 716e0c811a52417986c0e1051252c644
+        expression: min(/FortiGate 100F SNMP/fortigate.cpu.util,5m)>{$CPU.UTIL.CRIT}
+        name: FortiGate CPU utilization is critically high
+        priority: DISASTER
+        manual_close: 'YES'
+      - uuid: 9970784393d14937bc1e0ca0871e59b2
+        expression: min(/FortiGate 100F SNMP/fortigate.cpu.util,10m)>{$CPU.UTIL.WARN}
+        name: FortiGate CPU utilization is high
+        priority: WARNING
+        manual_close: 'YES'
+    - uuid: d512ade61bf742fea392c68680eda8ae
+      name: HA operating mode
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.13.1.1.0
+      key: fortigate.ha.mode
+      delay: 5m
+      history: 7d
+      trends: 90d
+      tags:
+      - tag: component
+        value: ha
+    - uuid: 7af54e3c645b4e7495d19478d3c12305
+      name: Memory capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.4.1.5.0
+      key: fortigate.memory.capacity
+      delay: 5m
+      history: 7d
+      trends: 90d
+      units: B
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '1024'
+      tags:
+      - tag: component
+        value: memory
+    - uuid: 79d28f8bca824dbcb1cdd50366818490
+      name: Memory utilization
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.4.1.4.0
+      key: fortigate.memory.util
+      history: 7d
+      trends: 90d
+      units: '%'
+      tags:
+      - tag: component
+        value: memory
+      triggers:
+      - uuid: 24bc2f7d0fe1498fbe3e67feee6ce852
+        expression: min(/FortiGate 100F SNMP/fortigate.memory.util,5m)>{$MEM.UTIL.CRIT}
+        name: FortiGate memory utilization is critically high
+        priority: DISASTER
+        manual_close: 'YES'
+      - uuid: 6c4de25a376640298411939e8684618c
+        expression: min(/FortiGate 100F SNMP/fortigate.memory.util,10m)>{$MEM.UTIL.WARN}
+        name: FortiGate memory utilization is high
+        priority: WARNING
+        manual_close: 'YES'
+    - uuid: 76d34bd2fd014200be80801d83254775
+      name: FortiGate serial number
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.100.1.1.1.0
+      key: fortigate.serial
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: cc4702a606b344218f02d2801c8733ab
+      name: Current sessions
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.4.1.8.0
+      key: fortigate.sessions
+      history: 7d
+      trends: 90d
+      tags:
+      - tag: component
+        value: sessions
+    - uuid: 79a80e4936a6485e90dbcb6a1cd2cc38
+      name: Session setup rate (1 min)
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.4.1.11.0
+      key: fortigate.sessions.rate1
+      history: 7d
+      trends: 90d
+      units: sessions/s
+      tags:
+      - tag: component
+        value: sessions
+    - uuid: 38b9c395f1ee44d392786f3c7b6b1dec
+      name: FortiOS version
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.12356.101.4.1.1.0
+      key: fortigate.version
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 3851def8e209448db135c5c577996b5b
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.5.0
+      key: system.name
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    - uuid: 52330b45520f4882acf92b4c6edcfa15
+      name: System uptime
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.3.0
+      key: system.uptime
+      history: 7d
+      value_type: FLOAT
+      trends: 90d
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+    discovery_rules:
+    - uuid: 2a284eded9e74806a2c160a0e9d781e8
+      name: Hardware sensor discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SENSORNAME},1.3.6.1.4.1.12356.101.4.3.2.1.2]
+      key: fortigate.hw.sensor.discovery
+      delay: 1h
+      description: 'Discovers the FortiGate-100F sensors found in the supplied walk: 2 PSU, 2 fan-speed sensors and 7 temperature sensors.'
+      item_prototypes:
+      - uuid: 76cc4da3c574486fb105f1ce96b969dd
+        name: 'Sensor {#SENSORNAME}: Alarm'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.12356.101.4.3.2.1.4.{#SNMPINDEX}
+        key: fortigate.hw.sensor.alarm[{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        tags:
+        - tag: component
+          value: hardware
+        trigger_prototypes:
+        - uuid: e8fdfd3db8ef4b69adb70bcc2487f339
+          expression: last(/FortiGate 100F SNMP/fortigate.hw.sensor.alarm[{#SNMPINDEX}])<>0
+          name: 'Hardware sensor {#SENSORNAME}: Alarm detected'
+          priority: DISASTER
+          manual_close: 'YES'
+      - uuid: d7d75a25b04547609a85407b403fd631
+        name: 'Sensor {#SENSORNAME}: Value'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.12356.101.4.3.2.1.3.{#SNMPINDEX}
+        key: fortigate.hw.sensor.value[{#SNMPINDEX}]
+        history: 7d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: hardware
+    - uuid: 845f35e068024d17827c9e4173b184b2
+      name: Network interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFNAME},1.3.6.1.2.1.31.1.1.1.1,{#IFALIAS},1.3.6.1.2.1.31.1.1.1.18,{#IFTYPE},1.3.6.1.2.1.2.2.1.3]
+      key: net.if.discovery
+      delay: 1h
+      description: Discovers physical ports, VLANs, LACP/aggregate and tunnel interfaces exposed through IF-MIB.
+      item_prototypes:
+      - uuid: 59d7cdf0ffef43968bdadf3adca5b98f
+        name: 'Interface {#IFNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}
+        key: net.if.admin[ifAdminStatus.{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        tags:
+        - tag: component
+          value: interface
+      - uuid: dcc4afbb2a0e40a1bd3449c2d351a8ed
+        name: 'Interface {#IFNAME}: Inbound errors'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}
+        key: net.if.in.errors[ifInErrors.{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+      - uuid: 2fd377048b51422aacfa4293b2c04fde
+        name: 'Interface {#IFNAME}: Bits received'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}
+        key: net.if.in[ifHCInOctets.{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: interface
+      - uuid: 9f17f80fc494414face2d2cab5299875
+        name: 'Interface {#IFNAME}: Outbound errors'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}
+        key: net.if.out.errors[ifOutErrors.{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+      - uuid: c79f7364e76f491d91ac10a28226b3d0
+        name: 'Interface {#IFNAME}: Bits sent'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}
+        key: net.if.out[ifHCOutOctets.{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: interface
+      - uuid: 4986cf932c7c4b9a95084676cd1bb74e
+        name: 'Interface {#IFNAME}: Speed'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}
+        key: net.if.speed[ifHighSpeed.{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        units: bps
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '1000000'
+        tags:
+        - tag: component
+          value: interface
+      - uuid: 449c2a7dae824cfea62f037693e1faa1
+        name: 'Interface {#IFNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}
+        key: net.if.status[ifOperStatus.{#SNMPINDEX}]
+        history: 7d
+        trends: 90d
+        tags:
+        - tag: component
+          value: interface
+      trigger_prototypes:
+      - uuid: 73259406d66f4ae7a9ac8d68ea284dc7
+        expression: '{$IF.LINK.DOWN.ENABLED}=1 and last(/FortiGate 100F SNMP/net.if.admin[ifAdminStatus.{#SNMPINDEX}])=1 and last(/FortiGate 100F SNMP/net.if.status[ifOperStatus.{#SNMPINDEX}])<>1'
+        name: 'Interface {#IFNAME}: Link is down'
+        priority: DISASTER
+        manual_close: 'YES'
+    tags:
+    - tag: class
+      value: network
+    - tag: model
+      value: FortiGate-100F
+    - tag: vendor
+      value: Fortinet
+    macros:
+    - macro: '{$CPU.UTIL.CRIT}'
+      value: '90'
+      description: CPU critical threshold (%)
+    - macro: '{$CPU.UTIL.WARN}'
+      value: '80'
+      description: CPU warning threshold (%)
+    - macro: '{$IF.LINK.DOWN.ENABLED}'
+      value: '0'
+      description: Set to 1 to enable interface link-down trigger prototype after validating required interfaces.
+    - macro: '{$MEM.UTIL.CRIT}'
+      value: '90'
+      description: Memory critical threshold (%)
+    - macro: '{$MEM.UTIL.WARN}'
+      value: '80'
+      description: Memory warning threshold (%)

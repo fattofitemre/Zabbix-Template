@@ -1,0 +1,328 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 199eb32398a848f29d2f1ea14cd7f3a7
+    template: Cisco Meraki Cloud Controller by SNMP22
+    name: Cisco Meraki Cloud Controller by SNMP22
+    description: "Cisco Meraki Cloud Controller SNMP template generated from MERAKI-CLOUD-CONTROLLER-MIB.\n\nMonitors:\n- Meraki organization name\n- Device discovery: name, status, last contact, client count, mesh mode,\n  public/LAN IP, serial, model, network and cellular status\n- Device interface discovery: name, model, carrier, description,\n  packets and bytes sent/received\n- Generic SNMP trap reception\n\nRequirements:\n- Add an SNMP interface to the host.\n- Configure the SNMP credentials on the host interface.\n- For traps, configure snmptrapd and Zabbix SNMP trap processing separately.\n\nNumeric OIDs are used, so importing the MIB into the Zabbix server is optional.\n"
+    groups:
+    - name: Box
+    - name: Cisco
+    items:
+    - uuid: 41ce0f48377e4aca8a1346d142fa5455
+      name: 'Meraki: Organization name'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.29671.1.1.1.0
+      key: meraki.organization.name
+      delay: 1h
+      history: 90d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    - uuid: 3a6c2fec2ddf4f9c89d2e3211639093a
+      name: 'Meraki: SNMP traps'
+      type: SNMP_TRAP
+      key: snmptrap.fallback
+      history: 30d
+      value_type: LOG
+      tags:
+      - tag: component
+        value: traps
+    discovery_rules:
+    - uuid: 33023f9e1e3c464ab35edc685948b7d8
+      name: Meraki device discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#DEVMAC},1.3.6.1.4.1.29671.1.1.4.1.1,{#DEVNAME},1.3.6.1.4.1.29671.1.1.4.1.2,{#DEVSTATUS},1.3.6.1.4.1.29671.1.1.4.1.3,{#DEVSERIAL},1.3.6.1.4.1.29671.1.1.4.1.8,{#DEVPRODUCT},1.3.6.1.4.1.29671.1.1.4.1.9,{#DEVNETWORK},1.3.6.1.4.1.29671.1.1.4.1.11]
+      key: meraki.device.discovery
+      delay: 1h
+      lifetime: 30d
+      description: Discovers Meraki devices from devTable.
+      item_prototypes:
+      - uuid: adcf2b4cbbe0480ca625c81cf599c8e3
+        name: '{#DEVNAME}: Cellular status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.14.{#SNMPINDEX}
+        key: meraki.device.cellular_status[{#SNMPINDEX}]
+        delay: 5m
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: cellular
+      - uuid: e252bc0ad35045e2863f025eb93744a6
+        name: '{#DEVNAME}: Client count'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.5.{#SNMPINDEX}
+        key: meraki.device.clients[{#SNMPINDEX}]
+        delay: 5m
+        history: 90d
+        tags:
+        - tag: component
+          value: clients
+      - uuid: 36f3b6a2a0844858b2c5ca471bf8985a
+        name: '{#DEVNAME}: LAN IP'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.12.{#SNMPINDEX}
+        key: meraki.device.lan_ip[{#SNMPINDEX}]
+        delay: 10m
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+      - uuid: 795a2a25742f4f319bd793e7b4bd8cf0
+        name: '{#DEVNAME}: Last contacted'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.4.{#SNMPINDEX}
+        key: meraki.device.last_contact[{#SNMPINDEX}]
+        delay: 5m
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: device
+      - uuid: 07be91984a4c4ce9b2fc0693c85745b8
+        name: '{#DEVNAME}: Mesh status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.6.{#SNMPINDEX}
+        key: meraki.device.mesh_status[{#SNMPINDEX}]
+        delay: 10m
+        history: 90d
+        valuemap:
+          name: Meraki mesh status
+        tags:
+        - tag: component
+          value: device
+      - uuid: 142dfd339dc646a281ee36c0f7eb08fe
+        name: '{#DEVNAME}: Name'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.2.{#SNMPINDEX}
+        key: meraki.device.name[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+      - uuid: fb2dc4c5531043e287370b5186c540f8
+        name: '{#DEVNAME}: Network name'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.11.{#SNMPINDEX}
+        key: meraki.device.network_name[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+      - uuid: aad0c0cacb1a49af9834ccc6080e8b4f
+        name: '{#DEVNAME}: Product code'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.9.{#SNMPINDEX}
+        key: meraki.device.product_code[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+      - uuid: dfc5d94e745c45bca6f1e231857fa05a
+        name: '{#DEVNAME}: Product description'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.10.{#SNMPINDEX}
+        key: meraki.device.product_description[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+      - uuid: 6137544763e1493ab51b5562046a3c90
+        name: '{#DEVNAME}: Public IP'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.7.{#SNMPINDEX}
+        key: meraki.device.public_ip[{#SNMPINDEX}]
+        delay: 10m
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+      - uuid: 87cdadc06a2b4470b564f6e71bcdcb07
+        name: '{#DEVNAME}: Serial number'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.8.{#SNMPINDEX}
+        key: meraki.device.serial[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+      - uuid: 70a590ffaac945fe81ac99c4d1986f87
+        name: '{#DEVNAME}: Status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.3.{#SNMPINDEX}
+        key: meraki.device.status[{#SNMPINDEX}]
+        delay: 2m
+        history: 90d
+        valuemap:
+          name: Meraki device status
+        tags:
+        - tag: component
+          value: device
+        - tag: device
+          value: '{#DEVNAME}'
+        trigger_prototypes:
+        - uuid: 2168c64372744c7bbc48a0c21c169167
+          expression: last(/Cisco Meraki Cloud Controller by SNMP22/meraki.device.status[{#SNMPINDEX}])=0
+          name: '{#DEVNAME}: Offline'
+          priority: DISASTER
+          description: The Meraki Cloud Controller reports this device as offline.
+          manual_close: 'YES'
+          tags:
+          - tag: device
+            value: '{#DEVNAME}'
+          - tag: scope
+            value: availability
+      - uuid: 70b69b14d22743d798d3b3b806c71041
+        name: '{#DEVNAME}: Subnet'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.4.1.13.{#SNMPINDEX}
+        key: meraki.device.subnet[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: inventory
+    - uuid: dc215d01f18f42329924ca623941aeb9
+      name: Meraki device interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFDEVMAC},1.3.6.1.4.1.29671.1.1.5.1.1,{#IFINDEX},1.3.6.1.4.1.29671.1.1.5.1.2,{#IFNAME},1.3.6.1.4.1.29671.1.1.5.1.3,{#IFMODEL},1.3.6.1.4.1.29671.1.1.5.1.8,{#IFCARRIER},1.3.6.1.4.1.29671.1.1.5.1.9,{#IFDESCR},1.3.6.1.4.1.29671.1.1.5.1.10]
+      key: meraki.interface.discovery
+      delay: 1h
+      lifetime: 30d
+      description: Discovers Meraki device interfaces from devInterfaceTable.
+      item_prototypes:
+      - uuid: 1e915076fce74f4db0d506465aed1271
+        name: '{#IFNAME}: Bytes received'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.5.1.7.{#SNMPINDEX}
+        key: meraki.interface.bytes_received[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: Bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 7e71aec5bab042a2b9c2a2aed016b724
+        name: '{#IFNAME}: Bytes sent'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.5.1.6.{#SNMPINDEX}
+        key: meraki.interface.bytes_sent[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: Bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 354856fee70a4d85b75d4abdb29dec6b
+        name: '{#IFNAME}: Carrier'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.5.1.9.{#SNMPINDEX}
+        key: meraki.interface.carrier[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: interface
+      - uuid: cffeb79cfa354e86ba695bbebd3d726c
+        name: '{#IFNAME}: Description'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.5.1.10.{#SNMPINDEX}
+        key: meraki.interface.description[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: interface
+      - uuid: 06b5b96b6eed4c5da1ac18bf9253dfad
+        name: '{#IFNAME}: Model'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.5.1.8.{#SNMPINDEX}
+        key: meraki.interface.model[{#SNMPINDEX}]
+        delay: 1h
+        history: 90d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: interface
+      - uuid: 2606a41f0cc74ffead0a017de564ebef
+        name: '{#IFNAME}: Packets received'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.5.1.5.{#SNMPINDEX}
+        key: meraki.interface.packets_received[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 2f8daf607b60460090692f9176fd7119
+        name: '{#IFNAME}: Packets sent'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.29671.1.1.5.1.4.{#SNMPINDEX}
+        key: meraki.interface.packets_sent[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: interface
+        - tag: interface
+          value: '{#IFNAME}'
+    valuemaps:
+    - uuid: f1fba81ec16041f9ad941e7ad87203fc
+      name: Meraki device status
+      mappings:
+      - value: '0'
+        newvalue: Offline
+      - value: '1'
+        newvalue: Online
+    - uuid: 7b3658024bb54133bfb476ca07a9ede6
+      name: Meraki mesh status
+      mappings:
+      - value: '0'
+        newvalue: Gateway
+      - value: '1'
+        newvalue: Repeater

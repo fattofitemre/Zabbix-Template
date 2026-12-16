@@ -1,0 +1,507 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 30291beed0a5421bb74ff0b3fe9bd43c
+    template: Cisco AireOS WLC by SNMP
+    name: Cisco AireOS WLC by SNMP
+    description: 'Zabbix 7.4 template for Cisco AireOS Wireless LAN Controllers.
+
+      Built from Cisco 5520 (AIR-CT5520-K9), AireOS 8.3.143.0 walks.
+
+      Uses numeric OIDs from SNMPv2-MIB, IF-MIB, AIRESPACE-REF-MIB,
+
+      CISCO-LWAPP-WLAN-MIB and CISCO-LWAPP-AP-MIB. No local MIB files required.
+
+
+      Configure an SNMP interface on the host. Set {$WLC.AP.EXPECTED} on the
+
+      host when an alert is required if the joined AP count drops below a
+
+      known baseline. Value 0 disables that baseline trigger.
+
+      '
+    groups:
+    - name: Box
+    - name: Cisco
+    items:
+    - uuid: b68b962bbf4b41f3b5d61324642ad7cc
+      name: AireOS version
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.14179.1.1.1.14.0]
+      key: cisco.wlc.aireos.version
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      inventory_link: SOFTWARE_FULL
+      preprocessing:
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1d
+      tags:
+      - tag: component
+        value: system
+    - uuid: 495b1c698c9e40ec8b15f798248f7b92
+      name: Joined AP count
+      type: DEPENDENT
+      key: cisco.wlc.ap.count
+      history: 30d
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - 'var rows = value.trim();
+
+          return rows === '''' ? 0 : rows.split(''\n'').length;
+
+          '
+      master_item:
+        key: cisco.wlc.ap.names.walk
+      tags:
+      - tag: component
+        value: access-point
+      triggers:
+      - uuid: baeed46e60c840849aa5ea826fc20cea
+        expression: '{$WLC.AP.EXPECTED}>0 and last(/Cisco AireOS WLC by SNMP/cisco.wlc.ap.count)<{$WLC.AP.EXPECTED}'
+        name: 'Cisco WLC: Joined AP count is below expected baseline'
+        event_name: 'Cisco WLC: Joined AP count is below {$WLC.AP.EXPECTED}'
+        opdata: 'Joined APs: {ITEM.LASTVALUE}'
+        priority: HIGH
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 1ed08e42af1e4025b47ec67b16481b2b
+      name: Joined AP names walk
+      type: SNMP_AGENT
+      snmp_oid: walk[.1.3.6.1.4.1.9.9.513.1.1.1.1.5]
+      key: cisco.wlc.ap.names.walk
+      delay: 5m
+      history: '0'
+      value_type: TEXT
+      tags:
+      - tag: component
+        value: raw
+    - uuid: ba7ad1253f704acbb2f5f85004839455
+      name: Controller CPU utilization
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.14179.1.1.5.1.0]
+      key: cisco.wlc.cpu.util
+      delay: 5m
+      history: 30d
+      units: '%'
+      tags:
+      - tag: component
+        value: cpu
+      triggers:
+      - uuid: e1b70e385d3045a892962b0c353fd44e
+        expression: min(/Cisco AireOS WLC by SNMP/cisco.wlc.cpu.util,10m)>{$WLC.CPU.WARN}
+        name: 'Cisco WLC: High CPU utilization'
+        event_name: 'Cisco WLC: CPU utilization is above {$WLC.CPU.WARN}% for 10m'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: performance
+    - uuid: 5c2d146c68244602b5cc3aaf67f902c1
+      name: Controller free memory
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.14179.1.1.5.3.0]
+      key: cisco.wlc.memory.free
+      delay: 5m
+      history: 30d
+      units: B
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '1024'
+      tags:
+      - tag: component
+        value: memory
+    - uuid: b53ab456f2c34930a49117052a31e111
+      name: Controller total memory
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.14179.1.1.5.2.0]
+      key: cisco.wlc.memory.total
+      delay: 1h
+      history: 7d
+      units: B
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '1024'
+      tags:
+      - tag: component
+        value: memory
+    - uuid: 30210430141546c9bbba79f032ce93c2
+      name: Controller memory utilization
+      type: CALCULATED
+      key: cisco.wlc.memory.util
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      params: 100*(last(//cisco.wlc.memory.total)-last(//cisco.wlc.memory.free))/last(//cisco.wlc.memory.total)
+      tags:
+      - tag: component
+        value: memory
+      triggers:
+      - uuid: 26ee2eca935b414d89e092eb9a978925
+        expression: min(/Cisco AireOS WLC by SNMP/cisco.wlc.memory.util,10m)>{$WLC.MEMORY.WARN}
+        name: 'Cisco WLC: High memory utilization'
+        event_name: 'Cisco WLC: Memory utilization is above {$WLC.MEMORY.WARN}% for 10m'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: performance
+    - uuid: c8f08c476ba7438894a984790619ed7a
+      name: Controller model
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.14179.1.1.1.3.0]
+      key: cisco.wlc.model
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      inventory_link: MODEL
+      tags:
+      - tag: component
+        value: system
+    - uuid: 5a48d8ebcbec49aa921c8019f7778391
+      name: Controller serial number
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.4.1.14179.1.1.1.4.0]
+      key: cisco.wlc.serial
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      inventory_link: SERIALNO_A
+      preprocessing:
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 1d
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: fd9642bc703547f890580ef806ed184d
+        expression: change(/Cisco AireOS WLC by SNMP/cisco.wlc.serial)=1 and length(last(/Cisco AireOS WLC by SNMP/cisco.wlc.serial))>0
+        name: 'Cisco WLC: Controller serial number has changed'
+        priority: INFO
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: notice
+    - uuid: 8f02e91cf0ef4860b554656497b373ad
+      name: System description
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.1.0]
+      key: system.descr
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: OS
+      tags:
+      - tag: component
+        value: system
+    - uuid: e730cad3aebb4fd2bc1d3d0460867509
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.5.0]
+      key: system.name
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: NAME
+      tags:
+      - tag: component
+        value: system
+    - uuid: 34f15891df674212872c679ab0242571
+      name: System uptime
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.3.0]
+      key: system.uptime
+      delay: 2m
+      history: 30d
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: 61c132e98aed4ef789768af3be3efdd7
+        expression: last(/Cisco AireOS WLC by SNMP/system.uptime)<10m
+        name: 'Cisco WLC: Controller has restarted'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: notice
+      - uuid: fc1921967c2c4ba49d193e6a1fa8129d
+        expression: nodata(/Cisco AireOS WLC by SNMP/system.uptime,10m)=1
+        name: 'Cisco WLC: No SNMP data for 10 minutes'
+        priority: HIGH
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    discovery_rules:
+    - uuid: 5951d11c976549e6825d4115250efb97
+      name: Access point discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#APNAME},.1.3.6.1.4.1.9.9.513.1.1.1.1.5,{#APMAC},.1.3.6.1.4.1.9.9.513.1.1.1.1.2]
+      key: cisco.wlc.ap.discovery
+      delay: 10m
+      lifetime: 30d
+      description: Discovers joined access points using their MAC-address-based SNMP index.
+      item_prototypes:
+      - uuid: 3fb2506b511e42568039ca707835a888
+        name: 'AP {#APNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.9.9.513.1.1.1.1.10.{#SNMPINDEX}]
+        key: cisco.wlc.ap.admin.status[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: Cisco AP administrative status
+        tags:
+        - tag: ap
+          value: '{#APNAME}'
+        - tag: component
+          value: access-point
+        trigger_prototypes:
+        - uuid: b218104cb59c4cc9a1b83dfb31574e6e
+          expression: last(/Cisco AireOS WLC by SNMP/cisco.wlc.ap.admin.status[{#SNMPINDEX}])<>1
+          name: 'Cisco WLC: AP {#APNAME} is administratively disabled'
+          priority: WARNING
+          manual_close: 'YES'
+          tags:
+          - tag: scope
+            value: availability
+      - uuid: 5925d113956b4dabbd48d0fa77373410
+        name: 'AP {#APNAME}: Software version'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.9.9.513.4.1.1.1.1.11.{#SNMPINDEX}]
+        key: cisco.wlc.ap.software[{#SNMPINDEX}]
+        delay: 1h
+        history: 7d
+        value_type: CHAR
+        tags:
+        - tag: ap
+          value: '{#APNAME}'
+        - tag: component
+          value: access-point
+      - uuid: 730009082f6d40f0ad782306b3c48e94
+        name: 'AP {#APNAME}: Uptime'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.9.9.513.1.1.1.1.6.{#SNMPINDEX}]
+        key: cisco.wlc.ap.uptime[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: uptime
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '0.01'
+        tags:
+        - tag: ap
+          value: '{#APNAME}'
+        - tag: component
+          value: access-point
+        trigger_prototypes:
+        - uuid: 55bc9eb12cc246ba9fd106624642d54f
+          expression: last(/Cisco AireOS WLC by SNMP/cisco.wlc.ap.uptime[{#SNMPINDEX}])<10m
+          name: 'Cisco WLC: AP {#APNAME} has restarted or rejoined'
+          priority: WARNING
+          manual_close: 'YES'
+          tags:
+          - tag: scope
+            value: notice
+        - uuid: 1324f93822db4e0a9d0e599a6dc6b17f
+          expression: nodata(/Cisco AireOS WLC by SNMP/cisco.wlc.ap.uptime[{#SNMPINDEX}],15m)=1
+          name: 'Cisco WLC: No data from AP {#APNAME}'
+          priority: DISASTER
+          manual_close: 'YES'
+          tags:
+          - tag: scope
+            value: availability
+    - uuid: 4cc6207a6f974309b82c592b1cc95c9d
+      name: WLAN discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#WLANNAME},.1.3.6.1.4.1.9.9.512.1.1.1.1.3,{#SSID},.1.3.6.1.4.1.9.9.512.1.1.1.1.4]
+      key: cisco.wlc.wlan.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 3a92afbc4a0e4ec3b4688cbc6fab1e3e
+        name: 'WLAN {#WLANNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.4.1.9.9.512.1.1.1.1.2.{#SNMPINDEX}]
+        key: cisco.wlc.wlan.admin.status[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: Cisco WLAN status
+        tags:
+        - tag: component
+          value: wlan
+        - tag: wlan
+          value: '{#WLANNAME}'
+        trigger_prototypes:
+        - uuid: f7dfc4d3e86d4f07a006e9ec364285a7
+          expression: last(/Cisco AireOS WLC by SNMP/cisco.wlc.wlan.admin.status[{#SNMPINDEX}])<>1
+          name: 'Cisco WLC: WLAN {#WLANNAME} is disabled'
+          priority: DISASTER
+          manual_close: 'YES'
+          tags:
+          - tag: scope
+            value: availability
+    - uuid: 3fcc310b7344480db0645bf1afb024f9
+      name: Network interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFNAME},.1.3.6.1.2.1.31.1.1.1.1,{#IFDESCR},.1.3.6.1.2.1.2.2.1.2,{#IFADMIN},.1.3.6.1.2.1.2.2.1.7]
+      key: net.if.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: cbb428bf80fa4637b8a632ad4826ae27
+        name: 'Interface {#IFNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}]
+        key: net.if.admin.status[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: IF-MIB status
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 1305c6223a3c4a009308a3141821707a
+        name: 'Interface {#IFNAME}: Bits received'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}]
+        key: net.if.in[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: d9602b62d2984e4b88c3f0d216b57401
+        name: 'Interface {#IFNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}]
+        key: net.if.oper.status[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: IF-MIB status
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 12bde743d0bb48e98077a3ed86d7d186
+        name: 'Interface {#IFNAME}: Bits sent'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}]
+        key: net.if.out[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      trigger_prototypes:
+      - uuid: c7ab76f7cdd249aeb61fdba5b7e6505d
+        expression: last(/Cisco AireOS WLC by SNMP/net.if.oper.status[{#SNMPINDEX}])<>1 and last(/Cisco AireOS WLC by SNMP/net.if.admin.status[{#SNMPINDEX}])=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco AireOS WLC by SNMP/net.if.oper.status[{#SNMPINDEX}])=1 or last(/Cisco AireOS WLC by SNMP/net.if.admin.status[{#SNMPINDEX}])<>1
+        name: 'Cisco WLC: Interface {#IFNAME} link is down'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      graph_prototypes:
+      - uuid: 7de6812db6104198a077607496d00bdc
+        name: 'Interface {#IFNAME}: Traffic'
+        graph_items:
+        - color: 199C0D
+          item:
+            host: Cisco AireOS WLC by SNMP
+            key: net.if.in[{#SNMPINDEX}]
+        - sortorder: '1'
+          color: F63100
+          item:
+            host: Cisco AireOS WLC by SNMP
+            key: net.if.out[{#SNMPINDEX}]
+    macros:
+    - macro: '{$WLC.AP.EXPECTED}'
+      value: '0'
+      description: Expected minimum joined AP count. Set to 22 for the supplied WLC baseline; 0 disables the trigger.
+    - macro: '{$WLC.CPU.WARN}'
+      value: '80'
+    - macro: '{$WLC.MEMORY.WARN}'
+      value: '85'
+    valuemaps:
+    - uuid: a71299ed922a4a8c83a04eabcb791011
+      name: Cisco AP administrative status
+      mappings:
+      - value: '1'
+        newvalue: enabled
+      - value: '2'
+        newvalue: disabled
+    - uuid: 42f1473b16e54ac5bba70d8c7baa0ec1
+      name: Cisco WLAN status
+      mappings:
+      - value: '1'
+        newvalue: enabled
+      - value: '2'
+        newvalue: disabled
+    - uuid: 85e31a2c3cf646a9b1749d6dc10a5195
+      name: IF-MIB status
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+      - value: '4'
+        newvalue: unknown
+      - value: '5'
+        newvalue: dormant
+      - value: '6'
+        newvalue: notPresent
+      - value: '7'
+        newvalue: lowerLayerDown

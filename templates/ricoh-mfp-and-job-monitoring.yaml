@@ -1,0 +1,287 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 60f1dce8720d41eab748470cd7d4746e
+    name: Printers
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 5b6dc253aac24394bc3b72c468917111
+    template: Ricoh MFP and Job Monitoring
+    name: Ricoh MFP and Job Monitoring
+    description: RICOH-MIB
+    groups:
+    - name: Box
+    - name: Printers
+    items:
+    - uuid: 7012067887974428b38896acd9a9a5b3
+      name: blackTonerLevel
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.367.3.2.1.2.24.1.1.5.1
+      key: blackTonerLevel
+      delay: '30'
+      history: 90d
+      tags:
+      - tag: Application
+        value: Supply
+      triggers:
+      - uuid: c56f22d9a4bf41a88f6126f29caafdd4
+        expression: last(/Ricoh MFP and Job Monitoring/blackTonerLevel)=-100
+        name: Ricoh black toner near end
+        priority: WARNING
+        description: Black toner level less than 20%
+        manual_close: 'YES'
+    - uuid: 5f661bd74b1e42a8b87308f6cc186e94
+      name: BWPrints
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.367.3.2.1.2.19.5.1.9.14
+      key: BWPrints
+      delay: '30'
+      history: 90d
+      tags:
+      - tag: Application
+        value: Counters
+    - uuid: 6afe00bb89644aeba704bd6a7b451d4d
+      name: cyanTonerLevel
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.367.3.2.1.2.24.1.1.5.2
+      key: cyanTonerLevel
+      delay: '30'
+      history: 90d
+      tags:
+      - tag: Application
+        value: Supply
+      triggers:
+      - uuid: 486e34ddd8474796805c22338ba3c1f4
+        expression: last(/Ricoh MFP and Job Monitoring/cyanTonerLevel)=-100
+        name: Ricoh cyan toner near end
+        priority: WARNING
+        description: Cyan toner level less than 20%
+        manual_close: 'YES'
+    - uuid: dfde6126641144a8a969c9b3be252b77
+      name: DeviceName
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.25.3.2.1.3.1
+      key: DeviceName
+      delay: '30'
+      history: 90d
+      value_type: CHAR
+      inventory_link: NAME
+    - uuid: cce791d18df64df59a4a16de26434c1d
+      name: SimplePing
+      type: SIMPLE
+      key: icmpping
+      delay: 30;50/1-7,00:00-24:00
+      history: 90d
+      triggers:
+      - uuid: 1b7a05082dec464a82da598b29d48e68
+        expression: max(/Ricoh MFP and Job Monitoring/icmpping,90s)=0
+        name: Printer unavailable
+        priority: DISASTER
+        description: Can't ping printer 3 times in last 90 seconds
+        manual_close: 'YES'
+    - uuid: b0ba014d63de4bbea0adc1eb66b42feb
+      name: magentaTonerLevel
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.367.3.2.1.2.24.1.1.5.3
+      key: magentaTonerLevel
+      delay: '30'
+      history: 90d
+      tags:
+      - tag: Application
+        value: Supply
+      triggers:
+      - uuid: e17218a1edcf4706a61914e599492143
+        expression: last(/Ricoh MFP and Job Monitoring/magentaTonerLevel)=-100
+        name: Ricoh magenta toner near end
+        priority: WARNING
+        description: Magenta toner level less than 20%
+        manual_close: 'YES'
+    - uuid: 3ff4fdbdb6154fe38194acb93f5eb748
+      name: Ricoh Job Monitoring Table
+      type: DEPENDENT
+      key: ricoh.job.table.html
+      history: 7d
+      value_type: TEXT
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - "var rows = {};\nvar prefixes = {\n  userId: '.1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.3.',\n  filename: '.1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.4.',\n  timestamp: '.1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.8.',\n  auth: '.1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.9.',\n  state: '.1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.11.'\n};\n\nfunction clean(v) {\n  v = String(v).replace(/^\\s+|\\s+$/g, '');\n  v = v.replace(/^[A-Za-z0-9-]+:\\s*/, '');\n  if (v.length >= 2 && v.charAt(0) === '\"' && v.charAt(v.length - 1) === '\"') {\n    v = v.substring(1, v.length - 1);\n  }\n  return v;\n}\n\nfunction esc(v) {\n  return String(v == null ? '' : v)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&#39;');\n}\n\nfunction username(auth) {\n  var m = String(auth || '').match(/username=([^,]+)/);\n  return m ? m[1] : '';\n}\n\nfunction displayUser(auth, userId) {\n  var u = username(auth);\n  var map = {\n    egeyi: 'Ege Yılmaz',\n    gamzec: 'Gamze Celik',\n    aysenurtopcuoglu: 'Aysenur Topcuoglu'\n  };\n  if (u && map[u]) return map[u];\n  if (u) return u;\n  return userId || '';\n}\n\nvar lines = String(value).split(/\\r?\\n/);\nfor (var i = 0; i < lines.length; i++) {\n  var p = lines[i].indexOf(' = ');\n  if (p < 0) continue;\n  var oid = lines[i].substring(0, p);\n  var val = clean(lines[i].substring(p + 3));\n  for (var field in prefixes) {\n    if (oid.indexOf(prefixes[field]) === 0) {\n      var idx = oid.substring(prefixes[field].length);\n      if (!rows[idx]) rows[idx] = { index: idx };\n      rows[idx][field] = val;\n      break;\n    }\n  }\n}\n\nvar keys = Object.keys(rows).sort(function(a, b) {\n  var na = parseInt(a, 10), nb = parseInt(b, 10);\n  if (!isNaN(na) && !isNaN(nb)) return nb - na;\n  return a < b ? 1 : (a > b ? -1 : 0);\n});\n\nvar html = '<table style=\"width:100%;border-collapse:collapse;font-size:12px\">' +\n  '<thead><tr>' +\n  '<th style=\"text-align:left;padding:6px;border-bottom:1px solid #777\">Index</th>' +\n  '<th style=\"text-align:left;padding:6px;border-bottom:1px solid #777\">User</th>' +\n  '<th style=\"text-align:left;padding:6px;border-bottom:1px solid #777\">Filename</th>' +\n  '<th style=\"text-align:left;padding:6px;border-bottom:1px solid #777\">State</th>' +\n  '<th style=\"text-align:left;padding:6px;border-bottom:1px solid #777\">Timestamp</th>' +\n  '<th style=\"text-align:left;padding:6px;border-bottom:1px solid #777\">Authentication</th>' +\n  '</tr></thead><tbody>';\n\nif (keys.length === 0) {\n  html += '<tr><td colspan=\"6\" style=\"padding:8px\">No job data</td></tr>';\n} else {\n  for (var k = 0; k < keys.length; k++) {\n    var r = rows[keys[k]];\n    html += '<tr>' +\n      '<td style=\"padding:6px;border-bottom:1px solid #444\">' + esc(r.index) + '</td>' +\n      '<td style=\"padding:6px;border-bottom:1px solid #444\">' + esc(displayUser(r.auth, r.userId)) + '</td>' +\n      '<td style=\"padding:6px;border-bottom:1px solid #444\">' + esc(r.filename) + '</td>' +\n      '<td style=\"padding:6px;border-bottom:1px solid #444\">' + esc(r.state) + '</td>' +\n      '<td style=\"padding:6px;border-bottom:1px solid #444\">' + esc(r.timestamp) + '</td>' +\n      '<td style=\"padding:6px;border-bottom:1px solid #444\">' + esc(r.auth) + '</td>' +\n      '</tr>';\n  }\n}\nhtml += '</tbody></table>';\nreturn html;\n"
+      master_item:
+        key: ricoh.job.table.walk
+      tags:
+      - tag: Application
+        value: Job Monitoring
+    - uuid: bba12d9bac854b2b98e35b33a7fa7d87
+      name: Ricoh Job Table Walk
+      type: SNMP_AGENT
+      snmp_oid: walk[1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.3,1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.4,1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.8,1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.9,1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.11]
+      key: ricoh.job.table.walk
+      delay: 5s
+      history: 1h
+      value_type: TEXT
+      tags:
+      - tag: Application
+        value: Job Monitoring
+    - uuid: cf6899e1b8ad4692b4b28ec9cea00443
+      name: totalPrints
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.367.3.2.1.2.19.5.1.9.1
+      key: totalPrints
+      delay: '30'
+      history: 90d
+      tags:
+      - tag: Application
+        value: Counters
+    - uuid: 9687854a6a9d4194a530bbf3728d800f
+      name: yellowTonerLevel
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.367.3.2.1.2.24.1.1.5.3
+      key: yellowTonerLevel
+      delay: '30'
+      history: 90d
+      tags:
+      - tag: Application
+        value: Supply
+      triggers:
+      - uuid: 84db8acbb8ed429baaebd5666236d553
+        expression: last(/Ricoh MFP and Job Monitoring/yellowTonerLevel)=-100
+        name: Ricoh yellow toner near end
+        priority: WARNING
+        description: Yellow toner level less than 20%
+        manual_close: 'YES'
+    discovery_rules:
+    - uuid: 820ae572aa2f4ccc9e84ae0e4f7ef519
+      name: Ricoh Job AuthenticationInfo
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.9]
+      key: ricoh.Job.AuthenticationInfo
+      delay: 5s
+      item_prototypes:
+      - uuid: 93b37dd7eaa44353b79168e69a55da77
+        name: Ricoh Job AuthenticationInfo.{#SNMPINDEX}
+        type: SNMP_AGENT
+        snmp_oid: get[1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.9.{#SNMPINDEX}]
+        key: ricoh.Job.AuthenticationInfo[ricohJobAuthenticationInfo.{#SNMPINDEX}]
+        delay: 5s
+        value_type: CHAR
+        valuemap:
+          name: Users
+        preprocessing:
+        - type: REGEX
+          parameters:
+          - username=([^,]+)
+          - \1
+    - uuid: f41cb826d06945bea00786f427930914
+      name: Ricoh Job Filename
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.4]
+      key: ricoh.Job.Filename
+      delay: 5s
+      item_prototypes:
+      - uuid: 033387be1e4445f4bfac299be0bf2628
+        name: ricohjobfilename{#SNMPINDEX}
+        type: SNMP_AGENT
+        snmp_oid: get[1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.4.{#SNMPINDEX}]
+        key: ricoh.Job.Filename[ricohjobfilename{#SNMPINDEX}]
+        delay: 5s
+        value_type: TEXT
+    - uuid: fb72178059ea4dc6bcbfee56c3104f17
+      name: Ricoh Job State
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.11]
+      key: ricoh.job.state
+      delay: 5s
+      item_prototypes:
+      - uuid: 018f49236bee44bda0b01fe7fa0cc1b7
+        name: ricohjobstate.{#SNMPINDEX}]
+        type: SNMP_AGENT
+        snmp_oid: get[1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.11.{#SNMPINDEX}]
+        key: ricoh.job.state[ricohjobstate.{#SNMPINDEX}]
+        delay: 5s
+    - uuid: 612d07f384514f80ababb702816d32de
+      name: Ricoh Job User Id
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.3]
+      key: ricoh.Job.UserId
+      delay: 5s
+      item_prototypes:
+      - uuid: fd60cf1fd5844b85b15ecdb96fe356eb
+        name: ricohJobUserId.{#SNMPINDEX}
+        type: SNMP_AGENT
+        snmp_oid: get[1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.3.{#SNMPINDEX}]
+        key: ricoh.Job.UserId[cohJobUserId.{#SNMPINDEX}]
+        delay: 5s
+        value_type: LOG
+    - uuid: d49d87386be64219875d4fb6b82fbe1e
+      name: Ricoh Job Timestamp
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.8]
+      key: ricoh.jon.timestamp
+      delay: 5s
+      item_prototypes:
+      - uuid: f2f810b476b143f68bc443f52eba5f5c
+        name: ricohjobtimestamp.{#SNMPINDEX}
+        type: SNMP_AGENT
+        snmp_oid: get[1.3.6.1.4.1.367.3.2.1.3.2.1.1.1.8.{#SNMPINDEX}]
+        key: ricoh.jon.timestamp[ricohjobtimestamp.{#SNMPINDEX}]
+        delay: 5s
+        value_type: LOG
+    dashboards:
+    - uuid: 4995bda175374e8094e84cf4635dd6fb
+      name: Job Monitoring
+      auto_start: 'YES'
+      pages:
+      - name: Jobs
+        widgets:
+        - type: itemhistory
+          name: Ricoh Job Monitoring
+          width: '72'
+          height: '16'
+          fields:
+          - type: INTEGER
+            name: columns.0.display
+            value: '4'
+          - type: ITEM
+            name: columns.0.itemid
+            value:
+              host: Ricoh MFP and Job Monitoring
+              key: ricoh.job.table.html
+          - type: STRING
+            name: columns.0.name
+            value: Recent Jobs
+          - type: INTEGER
+            name: layout
+            value: '0'
+          - type: STRING
+            name: reference
+            value: RJOB1
+          - type: INTEGER
+            name: rf_rate
+            value: '10'
+          - type: INTEGER
+            name: show_column_header
+            value: '0'
+          - type: INTEGER
+            name: show_lines
+            value: '1'
+          - type: INTEGER
+            name: show_timestamp
+            value: '0'
+    valuemaps:
+    - uuid: b9e9687f16d4442fb585c5c6d7bf752a
+      name: Users
+      mappings:
+      - value: egeyi
+        newvalue: Ege Yılmaz
+      - value: gamzec
+        newvalue: Gamze Celik
+      - value: aysenurtopcuoglu
+        newvalue: Aysenur Topcuoglu

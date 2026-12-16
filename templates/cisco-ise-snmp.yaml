@@ -1,0 +1,151 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 9e2f8fa4d83e46fcb4057bf3dcb61331
+    template: Cisco ISE SNMP
+    name: Cisco ISE SNMP
+    description: Cisco ISE 172.16.99.212 ve .213 walk sonuçlarına göre. SNMP arayüzü host üzerinde tanımlanır. 172.16.99.180 Zabbix/trap hedefidir. Tüm tetikler son değere göre otomatik kapanır; elle kapatma açıktır.
+    groups:
+    - name: Box
+    items:
+    - uuid: cf5c58da5c164a6284bb6ab8c21a1e60
+      name: ICMP ping
+      type: SIMPLE
+      key: icmpping
+      triggers:
+      - uuid: a915d6acb5644522bac2721270270a35
+        expression: max(/Cisco ISE SNMP/icmpping,3m)=0
+        name: 'ISE: ICMP erişimi yok'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: d2ee950a6e274704a3a86b3362948170
+      name: Physical memory utilization
+      type: CALCULATED
+      key: ise.mem.pct
+      value_type: FLOAT
+      units: '%'
+      params: 100*last(//ise.mem.used)/last(//ise.mem.total)
+      description: 'hrStorage index 1: Physical memory. Includes Linux cache; interpret with care.'
+      triggers:
+      - uuid: e00de3eff72c4df5ac8901fbf3f22a1b
+        expression: last(/Cisco ISE SNMP/ise.mem.pct)>{$ISE.MEM.WARN}
+        name: 'ISE: Fiziksel bellek kullanımı yüksek'
+        priority: WARNING
+        manual_close: 'YES'
+    - uuid: 3629fb0dfddf437eb88f79f4e53feeaa
+      name: Physical memory total units
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.5.1]
+      key: ise.mem.total
+    - uuid: 3e676aeb942b479a8b3faf5043410321
+      name: Physical memory used units
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.6.1]
+      key: ise.mem.used
+    - uuid: 40bf1aa2feb444e1b5b8f06a7490a596
+      name: ISE description
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.1.0]
+      key: ise.sysdescr
+      delay: 1h
+      value_type: CHAR
+    - uuid: e6ae0cc85420429fababc5e7153fe3d3
+      name: ISE SNMP name
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.5.0]
+      key: ise.sysname
+      value_type: CHAR
+      triggers:
+      - uuid: aa4b76358ce64b93b2b52df2f5ad432d
+        expression: nodata(/Cisco ISE SNMP/ise.sysname,5m)=1
+        name: 'ISE: SNMP yanıtı yok'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 4d7788eca23f404bba1c22ad65bb3c04
+      name: ISE uptime
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.3.0]
+      key: ise.uptime
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+    discovery_rules:
+    - uuid: a7dfb697d35746b4bab4042ae7970e6f
+      name: ISE CPU core discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#CPULOAD},.1.3.6.1.2.1.25.3.3.1.2]
+      key: ise.cpu.discovery
+      delay: 1h
+      item_prototypes:
+      - uuid: fb8b3505e50a415d91d6836aee0ece74
+        name: 'CPU core {#SNMPINDEX}: load'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.3.3.1.2.{#SNMPINDEX}]
+        key: ise.cpu.load[{#SNMPINDEX}]
+        units: '%'
+        trigger_prototypes:
+        - uuid: b4370f15a50a4c458d81a0fa3ee1a784
+          expression: min(/Cisco ISE SNMP/ise.cpu.load[{#SNMPINDEX}],5m)>{$ISE.CPU.WARN}
+          name: 'ISE: CPU core {#SNMPINDEX} yükü yüksek'
+          priority: HIGH
+          manual_close: 'YES'
+    - uuid: 219a1501cdd04e0e85fd8b4b4a23fcce
+      name: ISE filesystem discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#FSNAME},.1.3.6.1.2.1.25.2.3.1.3]
+      key: ise.fs.discovery
+      delay: 1h
+      filter:
+        conditions:
+        - macro: '{#FSNAME}'
+          value: ^(/|/opt|/boot|/storedconfig)$
+      item_prototypes:
+      - uuid: f7211708b2b64b4fac3a8207b68ae72d
+        name: '{#FSNAME}: utilization'
+        type: CALCULATED
+        key: ise.fs.pct[{#SNMPINDEX}]
+        value_type: FLOAT
+        units: '%'
+        params: 100*last(//ise.fs.used[{#SNMPINDEX}])/last(//ise.fs.total[{#SNMPINDEX}])
+        trigger_prototypes:
+        - uuid: 53aff25714ab4344a4d36af2746fd4b6
+          expression: last(/Cisco ISE SNMP/ise.fs.pct[{#SNMPINDEX}])>{$ISE.FS.CRIT}
+          name: 'ISE: {#FSNAME} disk kullanımı kritik'
+          priority: HIGH
+          manual_close: 'YES'
+        - uuid: bac1c30a2720424a94a52912c607dd9d
+          expression: last(/Cisco ISE SNMP/ise.fs.pct[{#SNMPINDEX}])>{$ISE.FS.WARN}
+          name: 'ISE: {#FSNAME} disk kullanımı yüksek'
+          priority: WARNING
+          manual_close: 'YES'
+      - uuid: 8ba1a71c58b8482ea38e9232c47ee461
+        name: '{#FSNAME}: total allocation units'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.5.{#SNMPINDEX}]
+        key: ise.fs.total[{#SNMPINDEX}]
+      - uuid: d57732a012cc46edab8ff76bd1006e36
+        name: '{#FSNAME}: used allocation units'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.6.{#SNMPINDEX}]
+        key: ise.fs.used[{#SNMPINDEX}]
+    macros:
+    - macro: '{$ISE.CPU.WARN}'
+      value: '90'
+    - macro: '{$ISE.FS.CRIT}'
+      value: '95'
+    - macro: '{$ISE.FS.WARN}'
+      value: '85'
+    - macro: '{$ISE.MEM.WARN}'
+      value: '95'

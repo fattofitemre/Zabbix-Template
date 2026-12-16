@@ -1,0 +1,375 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  - uuid: e2b3319991da48a4ac8403addc8c8184
+    name: Cisco CUCM
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: cdce0411d2d248b5854c92c080127dec
+    template: Cisco CUCM Base SNMP
+    name: Cisco CUCM Base SNMP
+    description: Composable base SNMP template. Link exactly once to every CUCM/UCOS host.
+    groups:
+    - name: Box
+    - name: Cisco
+    - name: Cisco CUCM
+    items:
+    - uuid: 2e1c60bff874488ca277b25542e06e0c
+      name: Running processes
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.25.1.6.0]
+      key: cucm.processes.running
+      delay: 5m
+      history: 30d
+      tags:
+      - tag: component
+        value: processes
+      triggers:
+      - uuid: 8a345ccc2c9242b283310679f2c8bc45
+        expression: min(/Cisco CUCM Base SNMP/cucm.processes.running,10m)>{$CUCM.PROCESSES.WARN}
+        name: 'CUCM: Process count is high'
+        event_name: 'CUCM: Process count exceeds {$CUCM.PROCESSES.WARN} for 10m'
+        priority: WARNING
+        tags:
+        - tag: scope
+          value: performance
+    - uuid: fe46178ca2944a4793f28d84c534d922
+      name: System uptime
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.25.1.1.0]
+      key: cucm.system.uptime
+      delay: 2m
+      history: 30d
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: c12a2021f672428496fce9dd0e6e9873
+        expression: nodata(/Cisco CUCM Base SNMP/cucm.system.uptime,10m)=1
+        name: 'CUCM: No SNMP data for 10 minutes'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 63dd45978fda43558568064e4d126055
+        expression: last(/Cisco CUCM Base SNMP/cucm.system.uptime)<10m
+        name: 'CUCM: Server has restarted'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: notice
+    - uuid: 5fd491ffe68d495dbe5bab70440c772a
+      name: System description
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.1.0]
+      key: system.descr
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: OS
+      tags:
+      - tag: component
+        value: system
+    - uuid: 106c2e23073a4df7a2ac56247e07a380
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.5.0]
+      key: system.name
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: NAME
+      tags:
+      - tag: component
+        value: system
+    - uuid: 3d0bde014dd741a4915686d860c090df
+      name: System object ID
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.2.0]
+      key: system.objectid
+      delay: 1d
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    discovery_rules:
+    - uuid: 14f3a1fa37e94556a8294fda95639d84
+      name: CPU core discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#CPUINDEX},.1.3.6.1.2.1.25.3.3.1.1]
+      key: cucm.cpu.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 9d72e9ff26644e65b70805d82dfc6037
+        name: 'CPU {#CPUINDEX}: Utilization'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.3.3.1.2.{#SNMPINDEX}]
+        key: cucm.cpu.util[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: '%'
+        tags:
+        - tag: component
+          value: cpu
+        trigger_prototypes:
+        - uuid: 882aa6afad2d462a837392032115b221
+          expression: min(/Cisco CUCM Base SNMP/cucm.cpu.util[{#SNMPINDEX}],10m)>{$CUCM.CPU.WARN}
+          name: 'CUCM: CPU {#CPUINDEX} utilization is high'
+          event_name: 'CUCM: CPU {#CPUINDEX} utilization exceeds {$CUCM.CPU.WARN}% for 10m'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+    - uuid: a143ccb6ad47421b99981c9fc8959025
+      name: Ethernet interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFNAME},.1.3.6.1.2.1.2.2.1.2,{#IFADMIN},.1.3.6.1.2.1.2.2.1.7,{#IFOPER},.1.3.6.1.2.1.2.2.1.8]
+      key: cucm.net.if.discovery
+      delay: 1h
+      filter:
+        conditions:
+        - macro: '{#IFNAME}'
+          value: ^eth.*$
+      lifetime: 30d
+      item_prototypes:
+      - uuid: fc10a6cd60d146ed93dc7e504f4816d1
+        name: 'Interface {#IFNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}]
+        key: cucm.net.if.admin[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: IF-MIB status
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 9c56ae8f79794094bdacb8c39cf1f960
+        name: 'Interface {#IFNAME}: Inbound errors'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}]
+        key: cucm.net.if.in.errors[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+        trigger_prototypes:
+        - uuid: 47ccb0c768964d82a184058850549be0
+          expression: min(/Cisco CUCM Base SNMP/cucm.net.if.in.errors[{#SNMPINDEX}],5m)>{$NET.IF.ERRORS.WARN}
+          name: 'CUCM: Interface {#IFNAME} has inbound errors'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+      - uuid: 4bf6a25227e04738a666769dbc91c613
+        name: 'Interface {#IFNAME}: Bits received'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.10.{#SNMPINDEX}]
+        key: cucm.net.if.in[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: b68f15d9343a4870b1c0f5a7b5ce52ee
+        name: 'Interface {#IFNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}]
+        key: cucm.net.if.oper[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: IF-MIB status
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 211a8479a1ba441eabe05ed3b38203e3
+        name: 'Interface {#IFNAME}: Outbound errors'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}]
+        key: cucm.net.if.out.errors[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+        trigger_prototypes:
+        - uuid: 4e33f91207fa4095a344c4ce623f2529
+          expression: min(/Cisco CUCM Base SNMP/cucm.net.if.out.errors[{#SNMPINDEX}],5m)>{$NET.IF.ERRORS.WARN}
+          name: 'CUCM: Interface {#IFNAME} has outbound errors'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+      - uuid: 9de81e2411104dc8b1940b838332721e
+        name: 'Interface {#IFNAME}: Bits sent'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.16.{#SNMPINDEX}]
+        key: cucm.net.if.out[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      trigger_prototypes:
+      - uuid: e1590dbef64245839eb72d4179d95aa9
+        expression: last(/Cisco CUCM Base SNMP/cucm.net.if.admin[{#SNMPINDEX}])=1 and last(/Cisco CUCM Base SNMP/cucm.net.if.oper[{#SNMPINDEX}])<>1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco CUCM Base SNMP/cucm.net.if.oper[{#SNMPINDEX}])=1 or last(/Cisco CUCM Base SNMP/cucm.net.if.admin[{#SNMPINDEX}])<>1
+        name: 'CUCM: Interface {#IFNAME} link is down'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 7d3b2c13a93b4a91a0cd451ae63348e5
+      name: Memory and fixed-disk discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#STORDESCR},.1.3.6.1.2.1.25.2.3.1.3,{#STORTYPE},.1.3.6.1.2.1.25.2.3.1.2,{#ALLOCUNITS},.1.3.6.1.2.1.25.2.3.1.4]
+      key: cucm.storage.discovery
+      delay: 1h
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#STORDESCR}'
+          value: ^/var/lib/containers/storage/overlay$
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#STORTYPE}'
+          value: ^\.1\.3\.6\.1\.2\.1\.25\.2\.1\.(2|4)$
+      lifetime: 30d
+      item_prototypes:
+      - uuid: c18c6f4a7d804a8888f10774f9f784c7
+        name: 'Storage {#STORDESCR}: Total space'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.5.{#SNMPINDEX}]
+        key: cucm.storage.total[{#SNMPINDEX}]
+        delay: 10m
+        history: 30d
+        units: B
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '{#ALLOCUNITS}'
+        tags:
+        - tag: component
+          value: storage
+        - tag: storage
+          value: '{#STORDESCR}'
+      - uuid: 9da2af5881a24552975afe3355f29ac4
+        name: 'Storage {#STORDESCR}: Used space'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.6.{#SNMPINDEX}]
+        key: cucm.storage.used[{#SNMPINDEX}]
+        delay: 10m
+        history: 30d
+        units: B
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '{#ALLOCUNITS}'
+        tags:
+        - tag: component
+          value: storage
+        - tag: storage
+          value: '{#STORDESCR}'
+      - uuid: b202a0ee88914b9ba614fd2a1ba7c0b5
+        name: 'Storage {#STORDESCR}: Utilization'
+        type: CALCULATED
+        key: cucm.storage.util[{#SNMPINDEX}]
+        delay: 10m
+        history: 30d
+        units: '%'
+        params: 100*last(//cucm.storage.used[{#SNMPINDEX}])/last(//cucm.storage.total[{#SNMPINDEX}])
+        tags:
+        - tag: component
+          value: storage
+        - tag: storage
+          value: '{#STORDESCR}'
+        trigger_prototypes:
+        - uuid: b230e4cd879f4ebfa60f9109f49e83e2
+          expression: min(/Cisco CUCM Base SNMP/cucm.storage.util[{#SNMPINDEX}],15m)>{$CUCM.STORAGE.WARN:"{#STORDESCR}"}
+          name: 'CUCM: Storage {#STORDESCR} utilization is high'
+          event_name: 'CUCM: Storage {#STORDESCR} exceeds {$CUCM.STORAGE.WARN:"{#STORDESCR}"}% for 15m'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: capacity
+    macros:
+    - macro: '{$CUCM.CPU.WARN}'
+      value: '85'
+      description: Per-core CPU warning threshold in percent.
+    - macro: '{$CUCM.PROCESSES.WARN}'
+      value: '3000'
+      description: Running-process warning threshold.
+    - macro: '{$CUCM.STORAGE.WARN}'
+      value: '90'
+      description: Memory/fixed-disk utilization warning threshold in percent; context overrides are supported.
+    - macro: '{$NET.IF.ERRORS.WARN}'
+      value: '1'
+      description: Interface input/output error rate warning threshold per second.
+    valuemaps:
+    - uuid: 9dfe4de940a94db3b2c466957f35fa5c
+      name: IF-MIB status
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+      - value: '4'
+        newvalue: unknown
+      - value: '5'
+        newvalue: dormant
+      - value: '6'
+        newvalue: notPresent
+      - value: '7'
+        newvalue: lowerLayerDown

@@ -1,0 +1,28 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 8f88bd21f51c466c9927d26de3dfe09e
+    template: Template Fake Remote Command
+    name: Template Fake Remote Command
+    groups:
+    - name: Box
+    items:
+    - uuid: 095dc8b6a86d4bfdb4763971d75732e1
+      name: Manual Remote Run
+      type: TRAP
+      key: fake.remote.run
+      allowed_hosts: 0.0.0.0/0,::/0
+      triggers:
+      - uuid: 9c2009e43e754ddba3c93f01d649c3fe
+        expression: last(/Template Fake Remote Command/fake.remote.run)=1
+        name: Fake Remote Command Trigger

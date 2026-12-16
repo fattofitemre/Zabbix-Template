@@ -1,0 +1,415 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 66775ebf679e4c49bd4d9f00a8a8a570
+    template: TP-Link Omada ER605 by SNMP
+    name: TP-Link Omada ER605 by SNMP
+    description: 'TP-Link Omada ER605 gateway monitoring template for Zabbix 7.4.
+
+
+      Uses standard SNMPv2-MIB and IF-MIB OIDs because ER605 reports a generic
+
+      Linux/Net-SNMP sysObjectID. The template provides device availability,
+
+      system information, uptime and automatic network-interface discovery.
+
+
+      Required host configuration:
+
+      - Add an SNMP interface to the host.
+
+      - Configure SNMP version and community on the host interface.
+
+      '
+    groups:
+    - name: Box
+    items:
+    - uuid: 09f681280a8349edb5774bfce840e996
+      name: System contact
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.4.0
+      key: system.contact
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: CONTACT
+      tags:
+      - tag: component
+        value: system
+    - uuid: 36d10e60b5634b39879147d6522b38b8
+      name: System description
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.1.0
+      key: system.descr
+      delay: 1h
+      history: 7d
+      value_type: TEXT
+      inventory_link: OS_FULL
+      tags:
+      - tag: component
+        value: system
+    - uuid: 20dd80cf4210479b9f3e489ae43562e9
+      name: System location
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.6.0
+      key: system.location
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: LOCATION
+      tags:
+      - tag: component
+        value: system
+    - uuid: e27772d8ba72460b92c58091c8141633
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.5.0
+      key: system.name
+      delay: 15m
+      history: 7d
+      value_type: CHAR
+      inventory_link: NAME
+      tags:
+      - tag: component
+        value: system
+    - uuid: c8089f4c61a648bd8f6d879efde27464
+      name: System object ID
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.2.0
+      key: system.objectid
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    - uuid: 28ed006369704631bd6809564dd770fb
+      name: System uptime
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.3.0
+      key: system.uptime
+      delay: 5m
+      history: 30d
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: 64cff52c181647458de7860f8d521da5
+        expression: last(/TP-Link Omada ER605 by SNMP/system.uptime)<10m
+        name: 'ER605: Device has been restarted'
+        priority: DISASTER
+        description: The device uptime is below 10 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: notice
+    - uuid: 0e49774cfbe94cd9ba608ba6afbc051d
+      name: SNMP agent availability
+      type: INTERNAL
+      key: zabbix[host,snmp,available]
+      history: 7d
+      trends: '0'
+      valuemap:
+        name: SNMP available
+      tags:
+      - tag: component
+        value: availability
+      triggers:
+      - uuid: a67c49767535404ea09ef34025bc18bc
+        expression: max(/TP-Link Omada ER605 by SNMP/zabbix[host,snmp,available],{$SNMP.TIMEOUT})=0
+        name: 'ER605: No SNMP data collection'
+        priority: DISASTER
+        description: SNMP polling has failed for the configured timeout period.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    discovery_rules:
+    - uuid: 963e77dd748c4f7ea1d4651216ae1c2e
+      name: Network interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFNAME},1.3.6.1.2.1.31.1.1.1.1,{#IFDESCR},1.3.6.1.2.1.2.2.1.2,{#IFALIAS},1.3.6.1.2.1.31.1.1.1.18,{#IFTYPE},1.3.6.1.2.1.2.2.1.3]
+      key: net.if.discovery
+      delay: 1h
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#IFNAME}'
+          value: '{$NET.IF.IFNAME.MATCHES}'
+        - macro: '{#IFNAME}'
+          value: '{$NET.IF.IFNAME.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#IFTYPE}'
+          value: '{$NET.IF.IFTYPE.MATCHES}'
+        - macro: '{#IFTYPE}'
+          value: '{$NET.IF.IFTYPE.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+      lifetime: 30d
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: 1d
+      description: Discovers interfaces using IF-MIB and IF-MIB::ifXTable.
+      item_prototypes:
+      - uuid: 5d9cf032113642249f2693ee2789fb0c
+        name: 'Interface {#IFNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}
+        key: net.if.adminstatus[ifAdminStatus.{#SNMPINDEX}]
+        delay: 3m
+        history: 30d
+        trends: '0'
+        valuemap:
+          name: IF-MIB::ifAdminStatus
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: b48b514efedd473c9a1ec15d0077d63d
+        name: 'Interface {#IFNAME}: Alias'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.31.1.1.1.18.{#SNMPINDEX}
+        key: net.if.alias[ifAlias.{#SNMPINDEX}]
+        delay: 1h
+        history: 7d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: f72312bbeeda4ed08f19986bb6c7c9e3
+        name: 'Interface {#IFNAME}: Description'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.2.{#SNMPINDEX}
+        key: net.if.descr[ifDescr.{#SNMPINDEX}]
+        delay: 1h
+        history: 7d
+        value_type: CHAR
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: ea76156e783744dcaf84e4ee302a53f8
+        name: 'Interface {#IFNAME}: Inbound discarded packets'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.13.{#SNMPINDEX}
+        key: net.if.in.discards[ifInDiscards.{#SNMPINDEX}]
+        delay: 3m
+        history: 30d
+        units: '!pps'
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 6ffb3f8fc4a44115a17a4d65cafdfb23
+        name: 'Interface {#IFNAME}: Inbound errors'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}
+        key: net.if.in.errors[ifInErrors.{#SNMPINDEX}]
+        delay: 3m
+        history: 30d
+        units: '!err/s'
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 1146842d005a4bf29f0994d93a773fa5
+        name: 'Interface {#IFNAME}: Bits received'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}
+        key: net.if.in[ifHCInOctets.{#SNMPINDEX}]
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: direction
+          value: inbound
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: be1291056085430c97bc2fc675bf5abd
+        name: 'Interface {#IFNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}
+        key: net.if.operstatus[ifOperStatus.{#SNMPINDEX}]
+        history: 30d
+        trends: '0'
+        valuemap:
+          name: IF-MIB::ifOperStatus
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 98690fc9e3d64b88bf8055eead15cbe6
+        name: 'Interface {#IFNAME}: Outbound discarded packets'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.19.{#SNMPINDEX}
+        key: net.if.out.discards[ifOutDiscards.{#SNMPINDEX}]
+        delay: 3m
+        history: 30d
+        units: '!pps'
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 6e58af4b97db4da0a860dc44099ee7fc
+        name: 'Interface {#IFNAME}: Outbound errors'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}
+        key: net.if.out.errors[ifOutErrors.{#SNMPINDEX}]
+        delay: 3m
+        history: 30d
+        units: '!err/s'
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: 7a7fd80274964cf1887be9e174af0a5a
+        name: 'Interface {#IFNAME}: Bits sent'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}
+        key: net.if.out[ifHCOutOctets.{#SNMPINDEX}]
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: direction
+          value: outbound
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: f4f9b74c604c4e60ba8ed0c222841971
+        name: 'Interface {#IFNAME}: Speed'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}
+        key: net.if.speed[ifHighSpeed.{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '1000000'
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      trigger_prototypes:
+      - uuid: 1ea9c7e4e2e24678896b40fcfb541c74
+        expression: last(/TP-Link Omada ER605 by SNMP/net.if.operstatus[ifOperStatus.{#SNMPINDEX}])=2 and last(/TP-Link Omada ER605 by SNMP/net.if.adminstatus[ifAdminStatus.{#SNMPINDEX}])=1
+        name: 'ER605: Interface {#IFNAME} is down'
+        priority: DISASTER
+        description: Interface {#IFNAME} is administratively up but operationally down.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      graph_prototypes:
+      - uuid: e9469c155c584c47b357c703a26953f6
+        name: 'Interface {#IFNAME}: Network traffic'
+        graph_items:
+        - drawtype: GRADIENT_LINE
+          item:
+            host: TP-Link Omada ER605 by SNMP
+            key: net.if.in[ifHCInOctets.{#SNMPINDEX}]
+        - sortorder: '1'
+          item:
+            host: TP-Link Omada ER605 by SNMP
+            key: net.if.out[ifHCOutOctets.{#SNMPINDEX}]
+    tags:
+    - tag: class
+      value: network
+    - tag: target
+      value: tp-link-er605
+    macros:
+    - macro: '{$NET.IF.IFNAME.MATCHES}'
+      value: ^.*$
+      description: Include interfaces whose ifName matches this regular expression.
+    - macro: '{$NET.IF.IFNAME.NOT_MATCHES}'
+      value: (^Software Loopback Interface|^NULL|^Nu[0-9.]*$|^LoopBack|^lo$)
+      description: Exclude interfaces whose ifName matches this regular expression.
+    - macro: '{$NET.IF.IFTYPE.MATCHES}'
+      value: ^.*$
+      description: Include interfaces whose ifType matches this regular expression.
+    - macro: '{$NET.IF.IFTYPE.NOT_MATCHES}'
+      value: ^(24)$
+      description: Exclude software loopback interfaces (ifType 24).
+    - macro: '{$SNMP.TIMEOUT}'
+      value: 5m
+      description: Time without successful SNMP polling before the unavailable trigger fires.
+    valuemaps:
+    - uuid: 5bb7c9df655c4b058ac362c27e241af0
+      name: IF-MIB::ifAdminStatus
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+    - uuid: b38e106b45404bfd85c1f920ab7386c0
+      name: IF-MIB::ifOperStatus
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+      - value: '4'
+        newvalue: unknown
+      - value: '5'
+        newvalue: dormant
+      - value: '6'
+        newvalue: notPresent
+      - value: '7'
+        newvalue: lowerLayerDown
+    - uuid: 1e34dc2bbb58405ead045383a22d34e0
+      name: SNMP available
+      mappings:
+      - value: '0'
+        newvalue: unavailable
+      - value: '1'
+        newvalue: available
+      - value: '2'
+        newvalue: unknown

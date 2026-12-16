@@ -1,0 +1,921 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 1953a2835bb244d2bc4d22b4a78d2077
+    template: Exagate Sysguard 6001 by SNMP
+    name: Exagate Sysguard 6001 by SNMP
+    description: 'Template for Exagate Sysguard 6001 environmental monitoring over SNMP v2c.
+
+      Validated against enterprise OID 1.3.6.1.4.1.35483.
+
+      Analog values use multiplier 0.1. Configure an SNMP interface on the host.
+
+      '
+    vendor:
+      name: IT
+      version: 7.4-1
+    groups:
+    - name: Box
+    items:
+    - uuid: 4cb4abba48d3484e960c7813d9d7d50a
+      name: Device MAC/identifier
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.1.4.0
+      key: exagate.device.identifier
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: ce31e79e855640f5887b75c974f6bc19
+        expression: nodata(/Exagate Sysguard 6001 by SNMP/exagate.device.identifier,10m)=1
+        name: 'Exagate: No SNMP data received'
+        priority: HIGH
+        description: No data has been received from the Exagate Sysguard SNMP interface for 10 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 0b091abc7de243df9e301680d686a7b2
+      name: 'Temp.S-1: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.1
+      key: exagate.sensor.status[1]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-1
+    - uuid: 5643593e671a445ba26f6b4946073183
+      name: 'Temp.S-1 Humidity: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.2
+      key: exagate.sensor.status[2]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-1 Humidity
+    - uuid: b67d294dbcb846e59b09c29d2323e6f0
+      name: 'Temp.S-2: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.3
+      key: exagate.sensor.status[3]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-2
+    - uuid: 94b7006dc0ef4870a2dc4569e087408a
+      name: 'Temp.S-2 Humidity: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.4
+      key: exagate.sensor.status[4]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-2 Humidity
+    - uuid: bd1caf6a02734b3a9945c4ba87a1e20f
+      name: 'Temp.S-3: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.5
+      key: exagate.sensor.status[5]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-3
+    - uuid: 6ef1dc58925a41a69da70381c47dc886
+      name: 'Temp.S-3 Humidity: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.6
+      key: exagate.sensor.status[6]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-3 Humidity
+    - uuid: 6527a2c046684704a2d4388665a56153
+      name: 'Temp.S-4: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.7
+      key: exagate.sensor.status[7]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-4
+    - uuid: 37d357eb946c4e4a95a50581bbbdb93a
+      name: 'Temp.S-4 Humidity: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.8
+      key: exagate.sensor.status[8]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-4 Humidity
+    - uuid: 59226412cf1e46d59b509b077b57d40a
+      name: 'Temp.N-2: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.9
+      key: exagate.sensor.status[9]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.N-2
+    - uuid: 9f8111986f304309b0dc80e02aac77ed
+      name: 'Temp.N-2 Humidity: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.10
+      key: exagate.sensor.status[10]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.N-2 Humidity
+    - uuid: 5b65ac11d244458cb391d4ad574f5532
+      name: 'Temp.N-1: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.11
+      key: exagate.sensor.status[11]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.N-1
+    - uuid: 25667a6a5112410283f7d7a4793fe403
+      name: 'Temp.N-1 Humidity: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.12
+      key: exagate.sensor.status[12]
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.N-1 Humidity
+    - uuid: 9dfd476c3a944a19ae1fe8ec1a34fc90
+      name: 'Water CRAC-1: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.13
+      key: exagate.sensor.status[13]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Water CRAC-1
+    - uuid: 145ef26e7772417ba699247c84355f48
+      name: 'Water CRAC-2: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.14
+      key: exagate.sensor.status[14]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Water CRAC-2
+    - uuid: c483acf4816144f69ee159b826907acb
+      name: 'Water Corridor: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.15
+      key: exagate.sensor.status[15]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Water Corridor
+    - uuid: a00f3e13c7674183b5c44a1d43c0c5d1
+      name: 'Battery Input: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.16
+      key: exagate.sensor.status[16]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Battery Input
+    - uuid: 102055f5c61d412894f8688d6c6ad864
+      name: 'Voice Calling: Device alarm status'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.5.17
+      key: exagate.sensor.status[17]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate sensor alarm status
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Voice Calling
+    - uuid: 0f8a7e82d5fc4c54a0d594e58de652fb
+      name: 'Temp.S-1: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.1
+      key: exagate.sensor.value[1]
+      history: 90d
+      value_type: FLOAT
+      units: °C
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-1
+      triggers:
+      - uuid: 19c146d035cd4a2fbe5da479e4ad62c3
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[1],5m)>{$EXAGATE.TEMP.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[1],5m)<{$EXAGATE.TEMP.CRIT}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-1 temperature is critical'
+        priority: DISASTER
+        description: Temperature exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: ee714bb516a64815b9b1d3832e72dffc
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[1],5m)>{$EXAGATE.TEMP.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[1],5m)<{$EXAGATE.TEMP.WARN}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-1 temperature is high'
+        priority: WARNING
+        description: Temperature exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: cb3eb8eebda24b318e37634fc06de6c4
+      name: 'Temp.S-1 Humidity: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.2
+      key: exagate.sensor.value[2]
+      history: 90d
+      value_type: FLOAT
+      units: '%RH'
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-1 Humidity
+      triggers:
+      - uuid: daadf11ccc094744811f75eefd5d0b18
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[2],5m)>{$EXAGATE.HUM.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[2],5m)<{$EXAGATE.HUM.CRIT}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-1 Humidity is critical'
+        priority: DISASTER
+        description: Humidity exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 7b3d596842544f2987f598b9387e4102
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[2],5m)>{$EXAGATE.HUM.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[2],5m)<{$EXAGATE.HUM.WARN}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-1 Humidity is high'
+        priority: WARNING
+        description: Humidity exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 93221662d43e4063a13f5c613ed313e4
+      name: 'Temp.S-2: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.3
+      key: exagate.sensor.value[3]
+      history: 90d
+      value_type: FLOAT
+      units: °C
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-2
+      triggers:
+      - uuid: 68070d10732f494696bef9d1935cdedf
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[3],5m)>{$EXAGATE.TEMP.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[3],5m)<{$EXAGATE.TEMP.CRIT}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-2 temperature is critical'
+        priority: DISASTER
+        description: Temperature exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 47f76434afa1446eae5517a971bd683d
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[3],5m)>{$EXAGATE.TEMP.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[3],5m)<{$EXAGATE.TEMP.WARN}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-2 temperature is high'
+        priority: WARNING
+        description: Temperature exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 40f019b66d3347fbae636650c5fc6c1a
+      name: 'Temp.S-2 Humidity: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.4
+      key: exagate.sensor.value[4]
+      history: 90d
+      value_type: FLOAT
+      units: '%RH'
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-2 Humidity
+      triggers:
+      - uuid: 3706978baf1b4e09bd0358128255a4ee
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[4],5m)>{$EXAGATE.HUM.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[4],5m)<{$EXAGATE.HUM.CRIT}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-2 Humidity is critical'
+        priority: DISASTER
+        description: Humidity exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: f829b75810b0451b8d55f4c59fcdd381
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[4],5m)>{$EXAGATE.HUM.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[4],5m)<{$EXAGATE.HUM.WARN}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-2 Humidity is high'
+        priority: WARNING
+        description: Humidity exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 962d23ec5203468ab64a56eb1f30d6fd
+      name: 'Temp.S-3: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.5
+      key: exagate.sensor.value[5]
+      history: 90d
+      value_type: FLOAT
+      units: °C
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-3
+      triggers:
+      - uuid: cdb1f25129874629a90aec75dc031ede
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[5],5m)>{$EXAGATE.TEMP.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[5],5m)<{$EXAGATE.TEMP.CRIT}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-3 temperature is critical'
+        priority: DISASTER
+        description: Temperature exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 2e08d230b9654c06abfff684dd8917b5
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[5],5m)>{$EXAGATE.TEMP.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[5],5m)<{$EXAGATE.TEMP.WARN}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-3 temperature is high'
+        priority: WARNING
+        description: Temperature exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 19b070fd4e6f4ef6b844f0d499deca64
+      name: 'Temp.S-3 Humidity: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.6
+      key: exagate.sensor.value[6]
+      history: 90d
+      value_type: FLOAT
+      units: '%RH'
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-3 Humidity
+      triggers:
+      - uuid: d2bcfc50c5cb420c93c9393f247fcefa
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[6],5m)>{$EXAGATE.HUM.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[6],5m)<{$EXAGATE.HUM.CRIT}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-3 Humidity is critical'
+        priority: DISASTER
+        description: Humidity exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: f605cabda3004dbab8fbe3b243c22ff7
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[6],5m)>{$EXAGATE.HUM.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[6],5m)<{$EXAGATE.HUM.WARN}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-3 Humidity is high'
+        priority: WARNING
+        description: Humidity exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 14526fde7da142f0953b5375355fa8a7
+      name: 'Temp.S-4: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.7
+      key: exagate.sensor.value[7]
+      history: 90d
+      value_type: FLOAT
+      units: °C
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.S-4
+      triggers:
+      - uuid: cdc761cef5e641c79524b50b6c0b14b7
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[7],5m)>{$EXAGATE.TEMP.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[7],5m)<{$EXAGATE.TEMP.CRIT}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-4 temperature is critical'
+        priority: DISASTER
+        description: Temperature exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 521d4651f3184af3997d8244acc213d8
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[7],5m)>{$EXAGATE.TEMP.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[7],5m)<{$EXAGATE.TEMP.WARN}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.S-4 temperature is high'
+        priority: WARNING
+        description: Temperature exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: ce8ec575abd445788bf1c7f2f6dd3f85
+      name: 'Temp.S-4 Humidity: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.8
+      key: exagate.sensor.value[8]
+      history: 90d
+      value_type: FLOAT
+      units: '%RH'
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.S-4 Humidity
+      triggers:
+      - uuid: 672f1be733344fa5a55813870bcb30c1
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[8],5m)>{$EXAGATE.HUM.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[8],5m)<{$EXAGATE.HUM.CRIT}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-4 Humidity is critical'
+        priority: DISASTER
+        description: Humidity exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 890b840a4fae4ea1b5e94af4f43a28bb
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[8],5m)>{$EXAGATE.HUM.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[8],5m)<{$EXAGATE.HUM.WARN}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.S-4 Humidity is high'
+        priority: WARNING
+        description: Humidity exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: a36c08f57ff94ce29b2be156a22a5569
+      name: 'Temp.N-2: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.9
+      key: exagate.sensor.value[9]
+      history: 90d
+      value_type: FLOAT
+      units: °C
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.N-2
+      triggers:
+      - uuid: 43a2292aff254806b47496aa68738390
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[9],5m)>{$EXAGATE.TEMP.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[9],5m)<{$EXAGATE.TEMP.CRIT}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.N-2 temperature is critical'
+        priority: DISASTER
+        description: Temperature exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 8c27e313afc14354a9fe852254621dc8
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[9],5m)>{$EXAGATE.TEMP.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[9],5m)<{$EXAGATE.TEMP.WARN}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.N-2 temperature is high'
+        priority: WARNING
+        description: Temperature exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 8b9f6ab270e743adbd186d71ee570c1c
+      name: 'Temp.N-2 Humidity: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.10
+      key: exagate.sensor.value[10]
+      history: 90d
+      value_type: FLOAT
+      units: '%RH'
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.N-2 Humidity
+      triggers:
+      - uuid: 48e2d6fcde51419ca3eabfa5684668c2
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[10],5m)>{$EXAGATE.HUM.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[10],5m)<{$EXAGATE.HUM.CRIT}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.N-2 Humidity is critical'
+        priority: DISASTER
+        description: Humidity exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: d1b49f8ab0ae46f1a4524a51da4da466
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[10],5m)>{$EXAGATE.HUM.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[10],5m)<{$EXAGATE.HUM.WARN}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.N-2 Humidity is high'
+        priority: WARNING
+        description: Humidity exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 94330d5c14ab448585a7ea1f5c24ba89
+      name: 'Temp.N-1: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.11
+      key: exagate.sensor.value[11]
+      history: 90d
+      value_type: FLOAT
+      units: °C
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: temperature
+      - tag: sensor
+        value: Temp.N-1
+      triggers:
+      - uuid: 16f2d93a25ef4d9ab95e6088a4e58cf8
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[11],5m)>{$EXAGATE.TEMP.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[11],5m)<{$EXAGATE.TEMP.CRIT}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.N-1 temperature is critical'
+        priority: DISASTER
+        description: Temperature exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: f03616fc0fdd4e7fb38b5688e9b08ed7
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[11],5m)>{$EXAGATE.TEMP.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[11],5m)<{$EXAGATE.TEMP.WARN}-{$EXAGATE.TEMP.HYST}
+        name: 'Exagate: Temp.N-1 temperature is high'
+        priority: WARNING
+        description: Temperature exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 763662fc1de340368d3e43b3dc424746
+      name: 'Temp.N-1 Humidity: Value'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.12
+      key: exagate.sensor.value[12]
+      history: 90d
+      value_type: FLOAT
+      units: '%RH'
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: component
+        value: humidity
+      - tag: sensor
+        value: Temp.N-1 Humidity
+      triggers:
+      - uuid: f35b78ecc78c4af49f8aef175bbb50e1
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[12],5m)>{$EXAGATE.HUM.CRIT}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[12],5m)<{$EXAGATE.HUM.CRIT}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.N-1 Humidity is critical'
+        priority: DISASTER
+        description: Humidity exceeded the critical threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: 53f2bc7dc31c4d6ea43332c7a91754c4
+        expression: min(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[12],5m)>{$EXAGATE.HUM.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[12],5m)<{$EXAGATE.HUM.WARN}-{$EXAGATE.HUM.HYST}
+        name: 'Exagate: Temp.N-1 Humidity is high'
+        priority: WARNING
+        description: Humidity exceeded the warning threshold for 5 minutes.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: 756c3e9d1d4943d086d745ae8ab55c61
+      name: 'Water CRAC-1: State'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.13
+      key: exagate.sensor.value[13]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate binary state
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Water CRAC-1
+      triggers:
+      - uuid: 7aea6138135b490f8c96d4c724bf21ab
+        expression: last(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[13])<>0
+        name: 'Exagate: Water CRAC-1 is active'
+        priority: DISASTER
+        description: Digital input is active. Verify the physical condition on the Sysguard device.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: d470ad0345db4a8598ed95aeb7dbd82c
+      name: 'Water CRAC-2: State'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.14
+      key: exagate.sensor.value[14]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate binary state
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Water CRAC-2
+      triggers:
+      - uuid: aa86c42bee054b82ae3780a3833e2c41
+        expression: last(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[14])<>0
+        name: 'Exagate: Water CRAC-2 is active'
+        priority: DISASTER
+        description: Digital input is active. Verify the physical condition on the Sysguard device.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: fbf2c5411ad5468395cc961c6dcf541e
+      name: 'Water Corridor: State'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.15
+      key: exagate.sensor.value[15]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate binary state
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Water Corridor
+      triggers:
+      - uuid: 5bf35e5242bb4c84b45b47a71cdeb47e
+        expression: last(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[15])<>0
+        name: 'Exagate: Water Corridor is active'
+        priority: DISASTER
+        description: Digital input is active. Verify the physical condition on the Sysguard device.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: a323941c333745d88eac0d4de73874d6
+      name: 'Battery Input: State'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.16
+      key: exagate.sensor.value[16]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate binary state
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Battery Input
+      triggers:
+      - uuid: e8f22ca40cfa4ef7935b5cefddca1ffd
+        expression: last(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[16])<>0
+        name: 'Exagate: Battery Input is active'
+        priority: HIGH
+        description: Digital input is active. Verify the physical condition on the Sysguard device.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: bd9d1bd5292c450db5e0e4a0d609b72f
+      name: 'Voice Calling: State'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.35483.1.1.1.3.1.1.4.17
+      key: exagate.sensor.value[17]
+      delay: 30s
+      history: 90d
+      valuemap:
+        name: Exagate binary state
+      tags:
+      - tag: component
+        value: digital
+      - tag: sensor
+        value: Voice Calling
+      triggers:
+      - uuid: b60bae7e70444733bf25c1a9f2cd0b27
+        expression: last(/Exagate Sysguard 6001 by SNMP/exagate.sensor.value[17])<>0
+        name: 'Exagate: Voice Calling is active'
+        priority: WARNING
+        description: Digital input is active. Verify the physical condition on the Sysguard device.
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+    tags:
+    - tag: class
+      value: environment
+    - tag: target
+      value: exagate
+    macros:
+    - macro: '{$EXAGATE.HUM.CRIT}'
+      value: '70'
+      description: High humidity critical threshold in %RH.
+    - macro: '{$EXAGATE.HUM.HYST}'
+      value: '5'
+      description: Humidity recovery hysteresis in %RH.
+    - macro: '{$EXAGATE.HUM.WARN}'
+      value: '65'
+      description: High humidity warning threshold in %RH.
+    - macro: '{$EXAGATE.TEMP.CRIT}'
+      value: '35'
+      description: High temperature critical threshold in °C.
+    - macro: '{$EXAGATE.TEMP.HYST}'
+      value: '0.3'
+      description: Temperature recovery hysteresis in °C.
+    - macro: '{$EXAGATE.TEMP.WARN}'
+      value: '30'
+      description: High temperature warning threshold in °C.
+    valuemaps:
+    - uuid: f0ae0ac051a74cf0aeebd09b485fefe4
+      name: Exagate binary state
+      mappings:
+      - value: '0'
+        newvalue: Inactive / Normal
+      - value: '1'
+        newvalue: Active / Alarm
+      - type: DEFAULT
+        newvalue: Unknown
+    - uuid: 680340ed79744672ae17437d3b4a74ee
+      name: Exagate sensor alarm status
+      mappings:
+      - value: '0'
+        newvalue: Normal
+      - value: '1'
+        newvalue: Warning
+      - value: '2'
+        newvalue: Critical
+      - type: DEFAULT
+        newvalue: Unknown

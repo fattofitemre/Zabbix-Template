@@ -1,0 +1,2594 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: a988e1a32d124a779043efb20d7b7bce
+    name: Vertiv
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: c44f049febb5407582545b6782bd4c50
+    template: Vertiv Liebert CRV SNMP
+    name: Vertiv Liebert CRV SNMP
+    description: 'Vertiv Liebert CRV / IS-UNITY-DP monitoring template. Source: vertvac22.txt. Numeric OIDs verified against LGPMIB revision 26. Zabbix 7.4 XML format; target server version: 7.4.15. Configure the SNMP interface and credentials on the host. Static indexes are based on the supplied device walk. All polling is read-only. Invalid sensor values are discarded. Event triggers activate when the returned text differs from Inactive Event; empty, Unavailable and Unknown values are discarded. Thresholds are read from the device. Includes temperature, humidity and capacity graphs. Live device polling and server import have not been tested. Import through Data collection > Templates > Import with Create new enabled for items and graphs. MIB source: https://www.vertiv.com/4ab0e1/globalassets/documents/firmware/snmp-mib-liebert-lgpmib-unix_rev26.zip'
+    groups:
+    - name: Box
+    - name: Vertiv
+    items:
+    - uuid: c4a0cd28bead4777b025497646b3591e
+      name: Active condition count
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.2.2.0
+      key: vertiv.conditions
+      history: 30d
+      description: lgpConditionsPresent.0
+      tags:
+      - tag: component
+        value: status
+      triggers:
+      - uuid: 8546bdbefbdd454ebfd4b6e729c5c064
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.conditions)>0
+        name: Device has active conditions
+        priority: WARNING
+    - uuid: 73f547dc1d9e43698f9dabc530285219
+      name: Cooling capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.9.0
+      key: vertiv.CoolingCapacity
+      history: 30d
+      units: '%'
+      description: lgpEnvStateCoolingCapacity.0
+      tags:
+      - tag: component
+        value: capacity
+    - uuid: c84b0c6dcf7d4b328a6c5136ff17942e
+      name: Dehumidifying capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.18.0
+      key: vertiv.DehumidifyingCapacity
+      history: 30d
+      units: '%'
+      description: lgpEnvStateDehumidifyingCapacity.0
+      tags:
+      - tag: component
+        value: capacity
+    - uuid: 654da976a02946919b868b5192fd352f
+      name: 'Event: Customer Input 1'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4270
+      key: vertiv.event[1.2.100.4270]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4270. Customer Input 1.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 0831493a56284c6fbdc9ce1552e2614d
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4270])<>"Inactive Event"
+        name: 'Vertiv event: Customer Input 1 (1.2.100.4270)'
+        priority: WARNING
+    - uuid: 120bc92647fd40d1a0dcd14526c626d8
+      name: 'Event: Customer Input 2'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4271
+      key: vertiv.event[1.2.100.4271]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4271. Customer input 2.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 25b20848846e4f1fb60bace8337b6797
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4271])<>"Inactive Event"
+        name: 'Vertiv event: Customer Input 2 (1.2.100.4271)'
+        priority: WARNING
+    - uuid: 26fdd1dba9864d959da2cffc4bcf96bb
+      name: 'Event: Customer Input 3'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4272
+      key: vertiv.event[1.2.100.4272]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4272. Customer input 3.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 9bc9f3891b8d44d8b44a069754897ac7
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4272])<>"Inactive Event"
+        name: 'Vertiv event: Customer Input 3 (1.2.100.4272)'
+        priority: WARNING
+    - uuid: a17c789f2fc449c69a4ddbe66d3dd96d
+      name: 'Event: Customer Input 4'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4273
+      key: vertiv.event[1.2.100.4273]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4273. Customer input 4.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: af88c281d19043158eadaecb38ddfb6a
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4273])<>"Inactive Event"
+        name: 'Vertiv event: Customer Input 4 (1.2.100.4273)'
+        priority: WARNING
+    - uuid: 757c10309c7b43db850d1c15dfd59dd3
+      name: 'Event: Supply Chilled Water Over Temp'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4626
+      key: vertiv.event[1.2.100.4626]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4626. [Supply Fluid Temperature] has exceeded [High Supply Fluid Temperature Threshold].
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: debbfd315b40486eaa6ed6db3107eb40
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4626])<>"Inactive Event"
+        name: 'Vertiv event: Supply Chilled Water Over Temp (1.2.100.4626)'
+        priority: WARNING
+    - uuid: 49548c82ea824a0bac5924afd690793e
+      name: 'Event: Supply Fluid Temp Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4651
+      key: vertiv.event[1.2.100.4651]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4651. The supply fluid temperature sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: cce80894ecb24949ae01a9dc8fbccdb7
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4651])<>"Inactive Event"
+        name: 'Vertiv event: Supply Fluid Temp Sensor Issue (1.2.100.4651)'
+        priority: WARNING
+    - uuid: e43d103d52474dddb08070f03c178ad7
+      name: 'Event: Compressor 1 High Head Pressure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4669
+      key: vertiv.event[1.2.100.4669]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4669. Compressor 1 high head pressure.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 86ba40cde763470185b866c2bf787a3c
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4669])<>"Inactive Event"
+        name: 'Vertiv event: Compressor 1 High Head Pressure (1.2.100.4669)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 158fb86c141642f6812826237f68f74c
+      name: 'Event: Compressor 1 Short Cycle'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4681
+      key: vertiv.event[1.2.100.4681]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4681. Compressor 1 short cycle.  A short cycle is defined as turning on and off a number of times over a set time period.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 901f8d15dee14397bce4ad844ed0072d
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4681])<>"Inactive Event"
+        name: 'Vertiv event: Compressor 1 Short Cycle (1.2.100.4681)'
+        priority: WARNING
+    - uuid: d4cd465eab164ae1bd6bf08d8aa714bb
+      name: 'Event: Chilled Water Control Valve Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4703
+      key: vertiv.event[1.2.100.4703]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4703. Chilled water valve out of position. Chilled water control valve position does not match expected value.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 5edebcc544fc4b0bb90388b1b2c6bdf1
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4703])<>"Inactive Event"
+        name: 'Vertiv event: Chilled Water Control Valve Failure (1.2.100.4703)'
+        priority: WARNING
+    - uuid: 04fa7182509441378297e4b29ac917a6
+      name: 'Event: Shutdown - Loss Of Power'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4714
+      key: vertiv.event[1.2.100.4714]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4714. System lost power. This event becomes active when the unit is powered on following an unexpected loss of power.  This event remains active for 90 minutes.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 6e9389acf1a74d69bfaa3ff07026ca08
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4714])<>"Inactive Event"
+        name: 'Vertiv event: Shutdown - Loss Of Power (1.2.100.4714)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 1d68f2e192644deeab10ecbeb6ee015d
+      name: 'Event: Smoke Detected'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4720
+      key: vertiv.event[1.2.100.4720]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4720. Smoke detected.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: a8912584242649ddb8c9650d1a1f97ea
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4720])<>"Inactive Event"
+        name: 'Vertiv event: Smoke Detected (1.2.100.4720)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 25bb2d352fd747309f600017098ad4fe
+      name: 'Event: Water Under Floor'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4723
+      key: vertiv.event[1.2.100.4723]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4723. Water under the floor is detected.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 80bb27a42fef4d2f99013318345e24c6
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4723])<>"Inactive Event"
+        name: 'Vertiv event: Water Under Floor (1.2.100.4723)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: b0dceebb772047839218ed26601c07df
+      name: 'Event: Service Required'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4726
+      key: vertiv.event[1.2.100.4726]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4726. Unit requires servicing.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1d8af140cd60479db6d38c9a06b63460
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4726])<>"Inactive Event"
+        name: 'Vertiv event: Service Required (1.2.100.4726)'
+        priority: WARNING
+    - uuid: d1f2b5c342564ddb90d7640247c96293
+      name: 'Event: Supply Chilled Water Loss of Flow'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4980
+      key: vertiv.event[1.2.100.4980]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4980. Supply chilled water or glycol flow is too low.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 4738a84ee1dd48df81611893a0f0cbae
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.4980])<>"Inactive Event"
+        name: 'Vertiv event: Supply Chilled Water Loss of Flow (1.2.100.4980)'
+        priority: WARNING
+    - uuid: 66958175632948d798318b77e3fdfb5b
+      name: 'Event: Supply Air Over Temperature'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5015
+      key: vertiv.event[1.2.100.5015]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5015. Supply air high temperature event.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 22c39da3f1474aa9916f76c0ebffc021
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5015])<>"Inactive Event"
+        name: 'Vertiv event: Supply Air Over Temperature (1.2.100.5015)'
+        priority: WARNING
+    - uuid: fbdb0099817941279335aea2ceb8e729
+      name: 'Event: Supply Air Under Temperature'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5019
+      key: vertiv.event[1.2.100.5019]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5019. Supply air low temperature event.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1661e65b008d46a5811b08b689daf40e
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5019])<>"Inactive Event"
+        name: 'Vertiv event: Supply Air Under Temperature (1.2.100.5019)'
+        priority: WARNING
+    - uuid: 627448df0a0b4ac1b05568c24778bdda
+      name: 'Event: Return Air Over Temperature'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5023
+      key: vertiv.event[1.2.100.5023]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5023. Return air high temperature event.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 3198368c42f443f2ac729ae6d3c281d6
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5023])<>"Inactive Event"
+        name: 'Vertiv event: Return Air Over Temperature (1.2.100.5023)'
+        priority: WARNING
+    - uuid: bf0e8adcc08f42ca96a8938ac55e6a8c
+      name: 'Event: Supply Air Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5026
+      key: vertiv.event[1.2.100.5026]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5026. The air sensor at the outlet of the unit is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 8b53320698b94c52ad62f795749b83da
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5026])<>"Inactive Event"
+        name: 'Vertiv event: Supply Air Sensor Issue (1.2.100.5026)'
+        priority: WARNING
+    - uuid: 88e4377a8d5a4e449df53b36c59c76b2
+      name: 'Event: High Return Humidity'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5034
+      key: vertiv.event[1.2.100.5034]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5034. Return air high humidity event.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 2d37f5a746f64ab59e34347381e915d0
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5034])<>"Inactive Event"
+        name: 'Vertiv event: High Return Humidity (1.2.100.5034)'
+        priority: WARNING
+    - uuid: 6a68deab893a44e980c6eec2a5f0e556
+      name: 'Event: Low Return Humidity'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5036
+      key: vertiv.event[1.2.100.5036]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5036. Return air low humidity event.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 24aef45accba4937b2c6454cd693fb00
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5036])<>"Inactive Event"
+        name: 'Vertiv event: Low Return Humidity (1.2.100.5036)'
+        priority: WARNING
+    - uuid: 4a490b529f8a4790911a949f0f6a95a6
+      name: 'Event: Humidifier Hours Exceeded'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5037
+      key: vertiv.event[1.2.100.5037]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5037. Operating hours for the humidifier have exceeded the threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fd258c6791a44044903975d97849284c
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5037])<>"Inactive Event"
+        name: 'Vertiv event: Humidifier Hours Exceeded (1.2.100.5037)'
+        priority: WARNING
+    - uuid: 32f66eabb11c44b7a7b7f15039d421a2
+      name: 'Event: Dehumidifier Hours Exceeded'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5038
+      key: vertiv.event[1.2.100.5038]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5038. Operating hours for the dehumidifier have exceeded the threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 7aa25a58fe93458a864e5d16dae6c5f5
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5038])<>"Inactive Event"
+        name: 'Vertiv event: Dehumidifier Hours Exceeded (1.2.100.5038)'
+        priority: WARNING
+    - uuid: 0b28d9879c6d4ae09a193b25966ef80b
+      name: 'Event: Humidifier Under Current'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5039
+      key: vertiv.event[1.2.100.5039]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5039. The electrical current to the humidifier has dropped below its lower threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 3facb34523664624aa73b36082b9af87
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5039])<>"Inactive Event"
+        name: 'Vertiv event: Humidifier Under Current (1.2.100.5039)'
+        priority: WARNING
+    - uuid: 978c3705200747f5a142178415953532
+      name: 'Event: Humidifier Over Current'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5040
+      key: vertiv.event[1.2.100.5040]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5040. The electrical current to the humidifier has exceeded its upper threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: d28c0a9296b7418296d72061fcb7e5d2
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5040])<>"Inactive Event"
+        name: 'Vertiv event: Humidifier Over Current (1.2.100.5040)'
+        priority: WARNING
+    - uuid: f04d32199ab644468d042d243cf5e3d8
+      name: 'Event: Humidifier Low Water'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5041
+      key: vertiv.event[1.2.100.5041]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5041. The water level in the humidifier has dropped below its threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 998b0cac4a3b48c0961a82238d34d9ae
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5041])<>"Inactive Event"
+        name: 'Vertiv event: Humidifier Low Water (1.2.100.5041)'
+        priority: WARNING
+    - uuid: 88bdac46b4c84d629ae4b0645c6842c8
+      name: 'Event: Humidifier Cylinder Worn'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5042
+      key: vertiv.event[1.2.100.5042]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5042. Humidifier cylinder is not operating properly and needs to be replaced.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 3af67474f87044a7a924ccccd584a3e2
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5042])<>"Inactive Event"
+        name: 'Vertiv event: Humidifier Cylinder Worn (1.2.100.5042)'
+        priority: WARNING
+    - uuid: c450cc6a5b5d40a988539ba987833347
+      name: 'Event: Humidifier Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5043
+      key: vertiv.event[1.2.100.5043]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5043. Humidifier issue detected, causing it to be locked out.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 2cd5e65cbd474d558f15194dda3d77f7
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5043])<>"Inactive Event"
+        name: 'Vertiv event: Humidifier Issue (1.2.100.5043)'
+        priority: WARNING
+    - uuid: 42b7a68b78714b81882d94d95ee17af5
+      name: 'Event: Ext Humidifier Lockout'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5044
+      key: vertiv.event[1.2.100.5044]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5044. The humidifier is shut down and disabled by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 46f00688afe144cfb67607f888b7caf0
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5044])<>"Inactive Event"
+        name: 'Vertiv event: Ext Humidifier Lockout (1.2.100.5044)'
+        priority: WARNING
+    - uuid: c45cf44455f74e2db4a760b615edb91b
+      name: 'Event: Humidifier Control Board Not Detected'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5045
+      key: vertiv.event[1.2.100.5045]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5045. Humidifier control board is required to be connected, but no signal is detected.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f200b169fb35493590a52afa4cf65dae
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5045])<>"Inactive Event"
+        name: 'Vertiv event: Humidifier Control Board Not Detected (1.2.100.5045)'
+        priority: WARNING
+    - uuid: 7d48e08c700a4b72bd40ebd6df049a5a
+      name: 'Event: Return Humidity Out Of Proportional Band'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5046
+      key: vertiv.event[1.2.100.5046]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5046. [Return Humidity] has exceeded the upper limit of [Dehumidification Proportional Band], or has dropped below the lower limit of [Humidification Proportional Band] ], for an extended period of time.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 9db43e52da0e47cfa91e80f58f6e5533
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5046])<>"Inactive Event"
+        name: 'Vertiv event: Return Humidity Out Of Proportional Band (1.2.100.5046)'
+        priority: WARNING
+    - uuid: b2d6f4768f714a83906274f8aa4b02fe
+      name: 'Event: Loss of Air Flow'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5053
+      key: vertiv.event[1.2.100.5053]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5053. No air flow through the unit due to failure of all fans.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 965aec2884f54789b96d93cbc83c176d
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5053])<>"Inactive Event"
+        name: 'Vertiv event: Loss of Air Flow (1.2.100.5053)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: dddf656276ac42c895ef619d19ee5774
+      name: 'Event: Fan Hours Exceeded'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5054
+      key: vertiv.event[1.2.100.5054]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5054. Operating hours for the unit blower fan have exceeded the threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1c9fa0390bf64de5adbd93afa841d65c
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5054])<>"Inactive Event"
+        name: 'Vertiv event: Fan Hours Exceeded (1.2.100.5054)'
+        priority: WARNING
+    - uuid: 3c719bd7c6564225ad0f4d85e19aa3b8
+      name: 'Event: Top Fan Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5055
+      key: vertiv.event[1.2.100.5055]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5055. The top fan is not operating within its normal parameters.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 106fcd37f18e43daba62f14a80bce6d1
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5055])<>"Inactive Event"
+        name: 'Vertiv event: Top Fan Issue (1.2.100.5055)'
+        priority: WARNING
+    - uuid: bd8a93f14f8346899f64ebbf7bde7895
+      name: 'Event: Bottom Fan Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5056
+      key: vertiv.event[1.2.100.5056]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5056. The bottom fan is not operating within its normal parameters.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: b91e3d3e10c4435db01e0e7c226140f1
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5056])<>"Inactive Event"
+        name: 'Vertiv event: Bottom Fan Issue (1.2.100.5056)'
+        priority: WARNING
+    - uuid: 69e8d7b206634c279b0fd694e8492ba0
+      name: 'Event: Remote Sensor Issue [1]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.1
+      key: vertiv.event[1.2.100.5060.1]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.1. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 8ecf690e17ad446eae8f7c7dc0a4f2a4
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.1])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [1] (1.2.100.5060.1)'
+        priority: WARNING
+    - uuid: c98c175e0e714e3084799f8ee38cc637
+      name: 'Event: Remote Sensor Issue [2]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.2
+      key: vertiv.event[1.2.100.5060.2]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.2. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f5256446e1454a74b7d2dc9d201d8804
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.2])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [2] (1.2.100.5060.2)'
+        priority: WARNING
+    - uuid: 1640508edbc6478eb323b56e78ab2b41
+      name: 'Event: Remote Sensor Issue [3]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.3
+      key: vertiv.event[1.2.100.5060.3]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.3. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1d90fb9b2ae34652b5f52ab2a71c00e0
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.3])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [3] (1.2.100.5060.3)'
+        priority: WARNING
+    - uuid: 862c905ad7a64431986da53e44ffd18d
+      name: 'Event: Remote Sensor Issue [4]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.4
+      key: vertiv.event[1.2.100.5060.4]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.4. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 74bff68dc9f54057a394ab017116ade7
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.4])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [4] (1.2.100.5060.4)'
+        priority: WARNING
+    - uuid: 18fbd67c35974d5f8e7f4da3a76dde58
+      name: 'Event: Remote Sensor Issue [5]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.5
+      key: vertiv.event[1.2.100.5060.5]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.5. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: c4ba4bf7ca1e42ef84b6a814359f3f6c
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.5])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [5] (1.2.100.5060.5)'
+        priority: WARNING
+    - uuid: de3efce77c6c498388a4ae59a6d0ab7c
+      name: 'Event: Remote Sensor Issue [6]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.6
+      key: vertiv.event[1.2.100.5060.6]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.6. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fad5fcc6a6934d56992fd6c3d2723239
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.6])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [6] (1.2.100.5060.6)'
+        priority: WARNING
+    - uuid: b0acc555e05142af87223ad7a6edb51b
+      name: 'Event: Remote Sensor Issue [7]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.7
+      key: vertiv.event[1.2.100.5060.7]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.7. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: d5d2e2d04daf42efa54cf7a693edaa59
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.7])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [7] (1.2.100.5060.7)'
+        priority: WARNING
+    - uuid: e03fa1ff49fb4b539fab50af33cf58de
+      name: 'Event: Remote Sensor Issue [8]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.8
+      key: vertiv.event[1.2.100.5060.8]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.8. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fabd78034e984810a5a13a326df429b0
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.8])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [8] (1.2.100.5060.8)'
+        priority: WARNING
+    - uuid: 38cd5c175c1c4ffca774bfbd0f8d409f
+      name: 'Event: Remote Sensor Issue [9]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.9
+      key: vertiv.event[1.2.100.5060.9]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.9. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: c3afa1388fe248c594762d001855995e
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.9])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [9] (1.2.100.5060.9)'
+        priority: WARNING
+    - uuid: 50e36b4f1e6d4af0b22a386cb13ef94b
+      name: 'Event: Remote Sensor Issue [10]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5060.10
+      key: vertiv.event[1.2.100.5060.10]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5060.10. Remote sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: e052c12238b14b82905968f87e89751c
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5060.10])<>"Inactive Event"
+        name: 'Vertiv event: Remote Sensor Issue [10] (1.2.100.5060.10)'
+        priority: WARNING
+    - uuid: 7bcebe4d73194dc39b53dc8284275d3c
+      name: 'Event: Compressor 1 Low Suction Pressure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5062
+      key: vertiv.event[1.2.100.5062]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5062. Compressor 1 low suction pressure.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 634de7fd7a1d497db3a6f349c9b8c582
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5062])<>"Inactive Event"
+        name: 'Vertiv event: Compressor 1 Low Suction Pressure (1.2.100.5062)'
+        priority: WARNING
+    - uuid: 0ca8c8857a4b4fb5b24b08a5f9883054
+      name: 'Event: Compressor 1 Hours Exceeded'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5063
+      key: vertiv.event[1.2.100.5063]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5063. Operating hours for compressor 1 have exceeded the threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f6222e03c0da4837976ead455ceb3425
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5063])<>"Inactive Event"
+        name: 'Vertiv event: Compressor 1 Hours Exceeded (1.2.100.5063)'
+        priority: WARNING
+    - uuid: 1228c78fe3f244148d8fb5f9ecc11c21
+      name: 'Event: Dig Scroll Comp 1 Temp Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5064
+      key: vertiv.event[1.2.100.5064]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5064. Digital scroll compressor 1 temperature sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1b873d7333fc410c8865deee9084b7a0
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5064])<>"Inactive Event"
+        name: 'Vertiv event: Dig Scroll Comp 1 Temp Sensor Issue (1.2.100.5064)'
+        priority: WARNING
+    - uuid: 805916316b354de99d1abef1a3cb4666
+      name: 'Event: Dig Scroll Comp 1 Over Temp'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5065
+      key: vertiv.event[1.2.100.5065]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5065. Digital scroll compressor 1 shut off because its head temperature has exceeded the upper threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 97c5d414771a46918ee817fdca8d37d9
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5065])<>"Inactive Event"
+        name: 'Vertiv event: Dig Scroll Comp 1 Over Temp (1.2.100.5065)'
+        priority: WARNING
+    - uuid: db69afac0fed4c828ce6c0b869e71a97
+      name: 'Event: Compressor 1 Low Pressure Transducer Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5066
+      key: vertiv.event[1.2.100.5066]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5066. Compressor 1 low pressure transducer is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 7b53ef902381416e8270102b914d37c9
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5066])<>"Inactive Event"
+        name: 'Vertiv event: Compressor 1 Low Pressure Transducer Issue (1.2.100.5066)'
+        priority: WARNING
+    - uuid: e3bee54a28d946d6b64fff9adf90143a
+      name: 'Event: Ext Compressor Lockout'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5067
+      key: vertiv.event[1.2.100.5067]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5067. The compressor is shut down and disabled by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: b65d971c58384de597ee62a09c8f29d1
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5067])<>"Inactive Event"
+        name: 'Vertiv event: Ext Compressor Lockout (1.2.100.5067)'
+        priority: WARNING
+    - uuid: 6b037da9e9ab4c539144fc2f41342002
+      name: 'Event: Reheater Over Temperature'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5068
+      key: vertiv.event[1.2.100.5068]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5068. The temperature of the reheater has exceeded its threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fe5bb593b93c4da3bd5418b3a3087201
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5068])<>"Inactive Event"
+        name: 'Vertiv event: Reheater Over Temperature (1.2.100.5068)'
+        priority: WARNING
+    - uuid: 33ab06b5772c4f168c781c7855cad167
+      name: 'Event: Electric Reheater Hours Exceeded'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5069
+      key: vertiv.event[1.2.100.5069]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5069. Operating hours for electric reheater have exceeded the threshold.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fc21a308ea1b486ca0fc5bf2f801e331
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5069])<>"Inactive Event"
+        name: 'Vertiv event: Electric Reheater Hours Exceeded (1.2.100.5069)'
+        priority: WARNING
+    - uuid: ca8827742d9745e78aa19fbb72781eb4
+      name: 'Event: Ext Reheat Lockout'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5070
+      key: vertiv.event[1.2.100.5070]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5070. The reheater is shut down and disabled by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 5e23cff04e024917a6765643257d8ce8
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5070])<>"Inactive Event"
+        name: 'Vertiv event: Ext Reheat Lockout (1.2.100.5070)'
+        priority: WARNING
+    - uuid: 8f400135aba54e538eab63f723a28053
+      name: 'Event: Condenser 1 Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5071
+      key: vertiv.event[1.2.100.5071]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5071. Condenser 1 is not operating within its normal parameters.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: bca0aff33cd84df7b8b15eca004839b5
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5071])<>"Inactive Event"
+        name: 'Vertiv event: Condenser 1 Issue (1.2.100.5071)'
+        priority: WARNING
+    - uuid: 0f21bdbbd29e4dd1b94c33c49390ae1b
+      name: 'Event: Ext Over Temperature'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5104
+      key: vertiv.event[1.2.100.5104]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5104. A temperature has exceeded its threshold, as indicated by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 0dbc45f2f8fa4699b4bc85e5ab362f20
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5104])<>"Inactive Event"
+        name: 'Vertiv event: Ext Over Temperature (1.2.100.5104)'
+        priority: WARNING
+    - uuid: f5762a3036a44449a2f9c458603a0b9e
+      name: 'Event: Ext Loss of Flow'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5105
+      key: vertiv.event[1.2.100.5105]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5105. Loss of flow is detected, as indicated by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 2dde26c04913470eae6ee501535167e4
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5105])<>"Inactive Event"
+        name: 'Vertiv event: Ext Loss of Flow (1.2.100.5105)'
+        priority: WARNING
+    - uuid: 4006d51206124a6d86240c39ffe0103f
+      name: 'Event: Ext Condenser Pump High Water'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5106
+      key: vertiv.event[1.2.100.5106]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5106. High water is detected in the condensate pump by the auxiliary float, as indicated by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 5c7055bdfa5845d09b291f95c71702e9
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5106])<>"Inactive Event"
+        name: 'Vertiv event: Ext Condenser Pump High Water (1.2.100.5106)'
+        priority: WARNING
+    - uuid: 51b9ae178ab044dcb15935fba0e785af
+      name: 'Event: External Fire Detected'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5108
+      key: vertiv.event[1.2.100.5108]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5108. Fire detected, as indicated by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 45f404566ad74b67aabdb0f420800ef8
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5108])<>"Inactive Event"
+        name: 'Vertiv event: External Fire Detected (1.2.100.5108)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: fac67598a1244c0b8c12ad6df637adac
+      name: 'Event: Unit On'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5109
+      key: vertiv.event[1.2.100.5109]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5109. Unit was turned on.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f6d441327cd840a68c2edfe0fc909a47
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5109])<>"Inactive Event"
+        name: 'Vertiv event: Unit On (1.2.100.5109)'
+        priority: INFO
+    - uuid: 4dd102a6a06f40f6a3687ba334dc78b2
+      name: 'Event: Unit Off'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5110
+      key: vertiv.event[1.2.100.5110]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5110. Unit was turned off.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fe6b36982e8e442c874c47053a5e09bd
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5110])<>"Inactive Event"
+        name: 'Vertiv event: Unit Off (1.2.100.5110)'
+        priority: WARNING
+    - uuid: cf02bca4aae744e0b7e39fe28bb2ca32
+      name: 'Event: Unit Standby'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5111
+      key: vertiv.event[1.2.100.5111]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5111. Unit was placed in standby mode.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 9fff2a554bb14fcb8c3e5588752a49e4
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5111])<>"Inactive Event"
+        name: 'Vertiv event: Unit Standby (1.2.100.5111)'
+        priority: INFO
+    - uuid: a7d89084ecbb4ab29ed42096d8f812c9
+      name: 'Event: Unit Partial Shutdown'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5112
+      key: vertiv.event[1.2.100.5112]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5112. An event has occurred requiring some system components to be shutdown and disabled.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: a779cfb1999e47418bf266480be98035
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5112])<>"Inactive Event"
+        name: 'Vertiv event: Unit Partial Shutdown (1.2.100.5112)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: f2f77dbbde30408ca3f06fb555be039b
+      name: 'Event: Unit Shutdown'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5113
+      key: vertiv.event[1.2.100.5113]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5113. An event has occurred requiring the unit to be shutdown and disabled to prevent damage to the system.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 00797be29e024d8ba2564b58e60e0e43
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5113])<>"Inactive Event"
+        name: 'Vertiv event: Unit Shutdown (1.2.100.5113)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 1015af42b32f44f9b757a13ea3be7f99
+      name: 'Event: Water Leakage Detector Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5114
+      key: vertiv.event[1.2.100.5114]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5114. The water leakage detector sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 921b81319e3f4adda7d32d3fcb1b5a68
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5114])<>"Inactive Event"
+        name: 'Vertiv event: Water Leakage Detector Sensor Issue (1.2.100.5114)'
+        priority: WARNING
+    - uuid: 81297d64ec444e8d810505bb0ae39a45
+      name: 'Event: BMS Communications Timeout'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5115
+      key: vertiv.event[1.2.100.5115]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5115. Building Management System (or external monitoring system) has not communicated with the system within the expected timeframe.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: ef159437f9b1437eadcced9acd04ca84
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5115])<>"Inactive Event"
+        name: 'Vertiv event: BMS Communications Timeout (1.2.100.5115)'
+        priority: WARNING
+    - uuid: 0e94e6924aa3461fbb0b7e30c72b44e3
+      name: 'Event: Maintenance Due'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5116
+      key: vertiv.event[1.2.100.5116]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5116. The calculated maintenance date has been reached.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 0c5059b59b0f4490a6ed34bd28a20781
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5116])<>"Inactive Event"
+        name: 'Vertiv event: Maintenance Due (1.2.100.5116)'
+        priority: WARNING
+    - uuid: 4da034f8db9f414a9f61b2433d4473f9
+      name: 'Event: Maintenance Completed'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5117
+      key: vertiv.event[1.2.100.5117]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5117. Maintenance has been completed on the unit.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 37364d6b86254b8c9e6ccd53d16e7496
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5117])<>"Inactive Event"
+        name: 'Vertiv event: Maintenance Completed (1.2.100.5117)'
+        priority: INFO
+    - uuid: 682c2b902bb447a8a647125020d73ba1
+      name: 'Event: Clogged Air Filter'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5118
+      key: vertiv.event[1.2.100.5118]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5118. Air filter is dirty and needs to be (cleaned or) replaced.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 63fb2c27bb8245588b7ecdb7126e64a5
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5118])<>"Inactive Event"
+        name: 'Vertiv event: Clogged Air Filter (1.2.100.5118)'
+        priority: WARNING
+    - uuid: a9d0c26de98a4b319ffb7d73c505b263
+      name: 'Event: RAM Battery Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5119
+      key: vertiv.event[1.2.100.5119]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5119. RAM or RAM backup battery is not operating correctly.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 4e574348eeb748f1b590b987089600da
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5119])<>"Inactive Event"
+        name: 'Vertiv event: RAM Battery Issue (1.2.100.5119)'
+        priority: WARNING
+    - uuid: 63161797a633420c832c7fd6e1b5b95b
+      name: 'Event: Master Unit Communication Lost'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5120
+      key: vertiv.event[1.2.100.5120]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5120. Communication with master unit has been lost.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: a12cedb61ff943d997f886ad15f7275b
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5120])<>"Inactive Event"
+        name: 'Vertiv event: Master Unit Communication Lost (1.2.100.5120)'
+        priority: WARNING
+    - uuid: f647fd714647449fb18b28e02fc8fb31
+      name: 'Event: High Power Shutdown'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5121
+      key: vertiv.event[1.2.100.5121]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5121. Supply to high power components has been shutdown.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 87c88201a5214c9ea7b7b8325a5be7d1
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5121])<>"Inactive Event"
+        name: 'Vertiv event: High Power Shutdown (1.2.100.5121)'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: df74725363a9494ea45216b2a5654b8d
+      name: 'Event: Compressor 1 Pump Down Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5146
+      key: vertiv.event[1.2.100.5146]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5146. Unable to pump down suction-side pressure during compressor 1 shutdown.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 5fe95d45f5834cbbb2c046d53d3d9fc1
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5146])<>"Inactive Event"
+        name: 'Vertiv event: Compressor 1 Pump Down Issue (1.2.100.5146)'
+        priority: WARNING
+    - uuid: 666f4dba574745eaa3913af360e7775b
+      name: 'Event: Return Air Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5147
+      key: vertiv.event[1.2.100.5147]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5147. The air sensor at the inlet of the unit is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 2c3a751d2e2343a19039e48eb0e329fb
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5147])<>"Inactive Event"
+        name: 'Vertiv event: Return Air Sensor Issue (1.2.100.5147)'
+        priority: WARNING
+    - uuid: 4c72aa8862084cfa96cafa88a1134ff2
+      name: 'Event: Compressor 1 High Pressure Transducer Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5148
+      key: vertiv.event[1.2.100.5148]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5148. Compressor 1 high pressure transducer is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 67485a30b73945bda6fa069fe441691e
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5148])<>"Inactive Event"
+        name: 'Vertiv event: Compressor 1 High Pressure Transducer Issue (1.2.100.5148)'
+        priority: WARNING
+    - uuid: 8548bec76d924676b2356f4dd08d34d9
+      name: 'Event: Unit Code Missing'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5418
+      key: vertiv.event[1.2.100.5418]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5418. Unit code has not been entered and saved.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: a5fdc541b7f14c489e87c35bbce5084d
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5418])<>"Inactive Event"
+        name: 'Vertiv event: Unit Code Missing (1.2.100.5418)'
+        priority: WARNING
+    - uuid: e65e9068e38e4291859793a400bba815
+      name: 'Event: Compressor Capacity Reduced'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5513
+      key: vertiv.event[1.2.100.5513]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5513. Compressor capacity has been reduced.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 2efd622776fc4b64be3dafca2ccb317d
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5513])<>"Inactive Event"
+        name: 'Vertiv event: Compressor Capacity Reduced (1.2.100.5513)'
+        priority: WARNING
+    - uuid: a9d0de0d2de44d55a50436e39ea19d8c
+      name: 'Event: Unspecified General Event'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5588
+      key: vertiv.event[1.2.100.5588]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5588. One or more unspecified events active. See local unit display for further details.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: d3010174302c422894e874d58314eb4a
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5588])<>"Inactive Event"
+        name: 'Vertiv event: Unspecified General Event (1.2.100.5588)'
+        priority: WARNING
+    - uuid: b544b711d04644989f15848553e9efa3
+      name: 'Event: Static Pressure Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5629
+      key: vertiv.event[1.2.100.5629]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5629. The static pressure sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fc20c4fc0ed74ad79af91ce62c953b68
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5629])<>"Inactive Event"
+        name: 'Vertiv event: Static Pressure Sensor Issue (1.2.100.5629)'
+        priority: WARNING
+    - uuid: 27c2c7251cab4796b7af81f35d3caa39
+      name: 'Event: Fan 1 Alarm'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5642
+      key: vertiv.event[1.2.100.5642]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5642. Fan 1 Alarm
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: b6db325eb6f2402387765bf02f080db8
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5642])<>"Inactive Event"
+        name: 'Vertiv event: Fan 1 Alarm (1.2.100.5642)'
+        priority: WARNING
+    - uuid: 72241640fff04a59aa6d5b2b5dffc6a6
+      name: 'Event: Fan 2 Alarm'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5643
+      key: vertiv.event[1.2.100.5643]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5643. Fan 2 Alarm
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 9c237ec9b09545ebb4c527b424636f8b
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5643])<>"Inactive Event"
+        name: 'Vertiv event: Fan 2 Alarm (1.2.100.5643)'
+        priority: WARNING
+    - uuid: a6b538b5d67149baa99449e398c867b4
+      name: 'Event: Fan 3 Alarm'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5644
+      key: vertiv.event[1.2.100.5644]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5644. Fan 3 Alarm
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f3c5180f7b8040e8afe49c36cfe7ba81
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5644])<>"Inactive Event"
+        name: 'Vertiv event: Fan 3 Alarm (1.2.100.5644)'
+        priority: WARNING
+    - uuid: 614f3e3fba314c8a8cae679611e4c053
+      name: 'Event: Fan 4 Alarm'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5645
+      key: vertiv.event[1.2.100.5645]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5645. Fan 4 Alarm
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 45c5329e7cef4a6b8348826017c677f7
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5645])<>"Inactive Event"
+        name: 'Vertiv event: Fan 4 Alarm (1.2.100.5645)'
+        priority: WARNING
+    - uuid: 0ea959dcdc844c4097f7b04ee1285650
+      name: 'Event: Fan 5 Alarm'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5646
+      key: vertiv.event[1.2.100.5646]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5646. Fan 5 Alarm
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 6b45aa98680e4c559871ee7d8a7a3d28
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5646])<>"Inactive Event"
+        name: 'Vertiv event: Fan 5 Alarm (1.2.100.5646)'
+        priority: WARNING
+    - uuid: ca449d2cb9674dd38ed41a7fa17fefa7
+      name: 'Event: Fan 6 Alarm'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5647
+      key: vertiv.event[1.2.100.5647]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5647. Fan 6 Alarm
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f015bf47df0d45b5ab247482ee0c65be
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5647])<>"Inactive Event"
+        name: 'Vertiv event: Fan 6 Alarm (1.2.100.5647)'
+        priority: WARNING
+    - uuid: 5269c5278dcf4cc185c296b2b9d41ad7
+      name: 'Event: Static Pressure Sensor Out of Range'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5910
+      key: vertiv.event[1.2.100.5910]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5910. Static pressure sensor signal is out of its configured range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 042968adeb5c4f96a8c066b817fb17ae
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5910])<>"Inactive Event"
+        name: 'Vertiv event: Static Pressure Sensor Out of Range (1.2.100.5910)'
+        priority: WARNING
+    - uuid: 865378ccd4ac4b6d89ea070016722d46
+      name: 'Event: Fluid Temperature Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5911
+      key: vertiv.event[1.2.100.5911]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5911. The fluid temperature sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: a3366e31aed04124bf0281aa467438f2
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5911])<>"Inactive Event"
+        name: 'Vertiv event: Fluid Temperature Sensor Issue (1.2.100.5911)'
+        priority: WARNING
+    - uuid: 383fbf778a24456ea794ff86e61bd620
+      name: 'Event: Fluid Flow Sensor Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5912
+      key: vertiv.event[1.2.100.5912]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5912. The fluid flow sensor is disconnected or the signal is out of range.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: d0d150fb2230472b8b63fb1e09a37d93
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.5912])<>"Inactive Event"
+        name: 'Vertiv event: Fluid Flow Sensor Issue (1.2.100.5912)'
+        priority: WARNING
+    - uuid: d0a7ad0b2d1745f483fadf89a8176bae
+      name: 'Event: External Condenser TVSS Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.6105
+      key: vertiv.event[1.2.100.6105]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.6105. The condenser Transient Voltage Surge Suppressor or Surge Protection Device has failed, as indicated by an external input signal.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: c57c5988c1cd42ee9e1266adf4953dde
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.6105])<>"Inactive Event"
+        name: 'Vertiv event: External Condenser TVSS Issue (1.2.100.6105)'
+        priority: WARNING
+    - uuid: 07c294aaebbb420b8ddd188fb36dc433
+      name: 'Event: SEC Unspecified General Event'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.6232
+      key: vertiv.event[1.2.100.6232]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.6232. One or more unspecified events active for the Superheat and Envelope Controller.  See local unit display for further details.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f8910576da954b4083ee9f1811d916cf
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.6232])<>"Inactive Event"
+        name: 'Vertiv event: SEC Unspecified General Event (1.2.100.6232)'
+        priority: WARNING
+    - uuid: af3ab4cde3344c79bf66a10ea2b40409
+      name: 'Event: SEC Communication Lost'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.6233
+      key: vertiv.event[1.2.100.6233]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.6233. Communication with the Superheat and Envelope Controller has been lost.  The event is deactivated when communication is re-established.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 99cfa76c8743425aa31dfe4718518b35
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.6233])<>"Inactive Event"
+        name: 'Vertiv event: SEC Communication Lost (1.2.100.6233)'
+        priority: WARNING
+    - uuid: be7b0dc0d96045e09d8e9c68f1a34644
+      name: 'Event: Power Source ''A'' Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.6236
+      key: vertiv.event[1.2.100.6236]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.6236. No power is detected at power source input 'A'.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: ebd834a1c4c5480596f5765d4482b80e
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.6236])<>"Inactive Event"
+        name: 'Vertiv event: Power Source ''A'' Issue (1.2.100.6236)'
+        priority: WARNING
+    - uuid: c1c3c51614054312b0022a3007c9d648
+      name: 'Event: Power Source ''B'' Issue'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.6237
+      key: vertiv.event[1.2.100.6237]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.6237. No power is detected at power source input 'B'.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 276ddebd0dd6428384fade135c7800c4
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.2.100.6237])<>"Inactive Event"
+        name: 'Vertiv event: Power Source ''B'' Issue (1.2.100.6237)'
+        priority: WARNING
+    - uuid: 2dbdc626e05f4a2a86c440df1ca2baf1
+      name: 'Event: Too Many Sensors [5423]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.3.20.100.5423
+      key: vertiv.event[1.3.20.100.5423]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.3.20.100.5423. The number of sensors connected to the PDU exceeds the allowable limit
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 8f78449d162d4554957e2f1637afe33c
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.3.20.100.5423])<>"Inactive Event"
+        name: 'Vertiv event: Too Many Sensors [5423] (1.3.20.100.5423)'
+        priority: WARNING
+    - uuid: 46c67cac1f9a4f6e9de3570e626933d0
+      name: 'Event: Slots not available [6119]'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.3.20.100.6119
+      key: vertiv.event[1.3.20.100.6119]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.3.20.100.6119. The number of sensors exceeds the number of allocated slots and cannot be displayed.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: ce931c77dce34016a1431440fcefdb7f
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.event[1.3.20.100.6119])<>"Inactive Event"
+        name: 'Vertiv event: Slots not available [6119] (1.3.20.100.6119)'
+        priority: WARNING
+    - uuid: 5d50bc1ebc3e48f88728c98f1bb38fdb
+      name: Fan capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.16.0
+      key: vertiv.FanCapacity
+      history: 30d
+      units: '%'
+      description: lgpEnvStateFanCapacity.0
+      tags:
+      - tag: component
+        value: capacity
+    - uuid: 5514fdf0577e4d7e94969a963676a7e3
+      name: System Model Number
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4240
+      key: vertiv.flex.4240
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.4240. System model identifier
+      tags:
+      - tag: component
+        value: system
+    - uuid: d27f9be944c4431da29010df0aca0a92
+      name: System Name
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4329
+      key: vertiv.flex.4329
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.4329. End user assigned name for the system
+      tags:
+      - tag: component
+        value: system
+    - uuid: 8a36d13e61444b248b3dd7ac876c0d70
+      name: Unit Control Mode
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4707
+      key: vertiv.flex.4707
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.4707. Unit control mode.
+      tags:
+      - tag: component
+        value: system
+    - uuid: a8a0e5dcea424f9da0749086e977bd90
+      name: Air Temperature Control Sensor
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5012
+      key: vertiv.flex.5012
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.5012. Sensor from which air temperature measurements will be used for cooling and heating control.
+      tags:
+      - tag: component
+        value: system
+    - uuid: 0c11d7dabb8e4507858cd190878246aa
+      name: Fan Control Sensor
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5052
+      key: vertiv.flex.5052
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.5052. Sensor from which air temperature measurements will be used for fan speed control.
+      tags:
+      - tag: component
+        value: system
+    - uuid: 607595d73d85453b9b72a55c454a92aa
+      name: Unit Off Reason
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5074
+      key: vertiv.flex.5074
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.5074. The reason the unit is turned off.
+      tags:
+      - tag: component
+        value: system
+    - uuid: ed1c28379fe648cba3ce1d002e670851
+      name: Automatic Transfer Switch - Active Power Supply
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5672
+      key: vertiv.flex.5672
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.5672. Indicates which power supply is in use by the Automatic Transfer Switch.
+      tags:
+      - tag: component
+        value: system
+    - uuid: 2fcec06cfea94ed7a5b77c51931b5187
+      name: Automatic Transfer Switch - Power Supply 1 Status
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5673
+      key: vertiv.flex.5673
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.5673. Status of power supply 1 in Automatic Transfer Switch.
+      tags:
+      - tag: component
+        value: system
+    - uuid: c387127585bd4f8eb52dbefaa042d860
+      name: Automatic Transfer Switch - Power Supply 2 Status
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5674
+      key: vertiv.flex.5674
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.5674. Status of power supply 2 in Automatic Transfer Switch.
+      tags:
+      - tag: component
+        value: system
+    - uuid: 730c97bc85204852923fe8653f5eb81e
+      name: System status
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.7.2.2.0
+      key: vertiv.health
+      history: 30d
+      description: lgpSysState.0
+      valuemap:
+        name: lgpSysState
+      tags:
+      - tag: component
+        value: status
+      triggers:
+      - uuid: 1f44e7f1868c49b5ba82148836748e67
+        expression: last(/Vertiv Liebert CRV SNMP/vertiv.health)>=4
+        name: System is in alarm or abnormal state
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: e5f4b6a1d25b493fba1f018c67eda292
+      name: Heating capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.10.0
+      key: vertiv.HeatingCapacity
+      history: 30d
+      units: '%'
+      description: lgpEnvStateHeatingCapacity.0
+      tags:
+      - tag: component
+        value: capacity
+    - uuid: a19685611090427e864d4b006f3c44c6
+      name: Humidifying capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.19.0
+      key: vertiv.HumidifyingCapacity
+      history: 30d
+      units: '%'
+      description: lgpEnvStateHumidifyingCapacity.0
+      tags:
+      - tag: component
+        value: capacity
+    - uuid: 1bc4d65eea5a4ad8bb2009195cef8d02
+      name: Return air relative humidity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.50.1
+      key: vertiv.humidity.1
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpEnvHumidityMeasurementRelTenths.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: 9fca5acccd284e7988d8916c53f3dc5a
+      name: Supply air relative humidity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.50.2
+      key: vertiv.humidity.2
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpEnvHumidityMeasurementRelTenths.2
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: f2639bb2aa4946c9a16a64140a00e8c8
+      name: Return humidity high threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.51.1
+      key: vertiv.humidity.high
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpEnvHumidityHighThresholdRelTenths.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: c54d1737415a42d8ae10b2bd6ae2cc0c
+      name: Return humidity low threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.52.1
+      key: vertiv.humidity.low
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpEnvHumidityLowThresholdRelTenths.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: 5b69124b19bc444392f58e9e95168f3b
+      name: Humidity setpoint
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.6.1
+      key: vertiv.humidity.setpoint
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpEnvHumiditySetPoint.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*1;
+      tags:
+      - tag: component
+        value: humidity
+    - uuid: d202a5bb920d465a859d1b71552b7f11
+      name: Firmware
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.3.0
+      key: vertiv.lgpAgentIdentFirmwareVersion
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentFirmwareVersion.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 7851d091613e443a85a4c9cc9a852b20
+      name: Manufacturer
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.1.0
+      key: vertiv.lgpAgentIdentManufacturer
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentManufacturer.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 228a64e211234f5ea50ccfc0338d30e8
+      name: SNMP card model
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.2.0
+      key: vertiv.lgpAgentIdentModel
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentModel.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 67a48a55a7c04119b8f7805442f8eaf5
+      name: SNMP card serial number
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.4.0
+      key: vertiv.lgpAgentIdentSerialNumber
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentSerialNumber.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 72d822b239354c3493868db083e99199
+      name: Operating mode
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.15.0
+      key: vertiv.mode
+      history: 30d
+      description: lgpEnvStateOperatingMode.0
+      valuemap:
+        name: lgpEnvStateOperatingMode
+      tags:
+      - tag: component
+        value: status
+    - uuid: 4935191544a744abaae1d6ae7b6f2c23
+      name: Operating efficiency
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.23.0
+      key: vertiv.OperatingEfficiency
+      history: 30d
+      units: '%'
+      description: lgpEnvStateOperatingEfficiency.0
+      tags:
+      - tag: component
+        value: capacity
+    - uuid: a7f8d712880b4bbbabc7fd7a1adae272
+      name: Operating or shutdown reason
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.14.0
+      key: vertiv.reason
+      history: 30d
+      description: lgpEnvStateOperatingReason.0
+      valuemap:
+        name: lgpEnvStateOperatingReason
+      tags:
+      - tag: component
+        value: status
+    - uuid: 524301023ff1401dba45c9251b3ce707
+      name: Unit operating state
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.1.0
+      key: vertiv.state
+      history: 30d
+      description: lgpEnvStateSystem.0
+      valuemap:
+        name: lgpEnvStateSystem
+      tags:
+      - tag: component
+        value: status
+      triggers:
+      - uuid: 393766cfec1f4bdbba5614d110100de5
+        expression: min(/Vertiv Liebert CRV SNMP/vertiv.state,3m)=2 and max(/Vertiv Liebert CRV SNMP/vertiv.state,3m)=2
+        name: Cooling unit is off
+        priority: HIGH
+        manual_close: 'YES'
+    - uuid: 5c77377a3c36407d94616e49b23dfb74
+      name: Supply air temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.50.1
+      key: vertiv.temp.1
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureMeasurementTenthsDegC.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: efed818f228c4baba48d2b81a5d9dfce
+      name: Return air temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.50.2
+      key: vertiv.temp.2
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureMeasurementTenthsDegC.2
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: 9ff87d41ac8a4da8ae6aec21215dd9a6
+      name: Return air dew point
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.50.3
+      key: vertiv.temp.3
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureMeasurementTenthsDegC.3
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: f996fb03ac8d487288317eee00da3d1d
+      name: Temperature deadband
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.60.1
+      key: vertiv.temp.deadband
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureDeadBandTenthsDegC.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: 7599ec370cac4677a9e2efb9eef28871
+      name: Return air high temperature threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.51.2
+      key: vertiv.temp.return.high
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureHighThresholdTenthsDegC.2
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: aac50e67bc8949d7a999bebed6b7d488
+      name: Temperature setpoint
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.53.1
+      key: vertiv.temp.setpoint
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureSetPointTenthsDegC.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: b41ffe0e6c0a4b95942168fd46fc6b07
+      name: Supply air high temperature threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.51.1
+      key: vertiv.temp.supply.high
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureHighThresholdTenthsDegC.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: ec9174fe2ab54c249c2d5d066635553f
+      name: Supply air low temperature threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.52.1
+      key: vertiv.temp.supply.low
+      delay: 5m
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureLowThresholdTenthsDegC.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*0.1;
+      tags:
+      - tag: component
+        value: temperature
+    - uuid: db1350fddc474bff9970bb04d4af9a0a
+      name: SNMP agent uptime
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.3.0
+      key: vertiv.uptime
+      history: 30d
+      value_type: FLOAT
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      triggers:
+      - uuid: 689504134bb24a98ae962e86f4835614
+        expression: nodata(/Vertiv Liebert CRV SNMP/vertiv.uptime,5m)=1
+        name: No SNMP data received for 5 minutes
+        priority: DISASTER
+        manual_close: 'YES'
+    valuemaps:
+    - uuid: d5461cb7bae64c29ad6e9dca33ed4ef0
+      name: lgpEnvStateOperatingMode
+      mappings:
+      - value: '1'
+        newvalue: auto
+      - value: '2'
+        newvalue: manual
+    - uuid: 556b48d169294d1b8b629e775fd76d72
+      name: lgpEnvStateOperatingReason
+      mappings:
+      - value: '1'
+        newvalue: none
+      - value: '2'
+        newvalue: localUser
+      - value: '3'
+        newvalue: alarm
+      - value: '4'
+        newvalue: schedule
+      - value: '5'
+        newvalue: remoteUser
+      - value: '6'
+        newvalue: externalDevice
+      - value: '7'
+        newvalue: localDisplay
+    - uuid: 6796b748b83e46f280ad8ebfd93f79eb
+      name: lgpEnvStateSystem
+      mappings:
+      - value: '1'
+        newvalue: 'on'
+      - value: '2'
+        newvalue: 'off'
+      - value: '3'
+        newvalue: standby
+    - uuid: 6c5a88c97f544a6ea401f5dcef8d5c4b
+      name: lgpSysState
+      mappings:
+      - value: '1'
+        newvalue: normalOperation
+      - value: '2'
+        newvalue: startUp
+      - value: '3'
+        newvalue: normalWithWarning
+      - value: '4'
+        newvalue: normalWithAlarm
+      - value: '5'
+        newvalue: abnormalOperation
+  triggers:
+  - uuid: bcaed1498ea24e26aa85175886dce51b
+    expression: min(/Vertiv Liebert CRV SNMP/vertiv.humidity.1,5m)>last(/Vertiv Liebert CRV SNMP/vertiv.humidity.high)
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: last(/Vertiv Liebert CRV SNMP/vertiv.humidity.1)<last(/Vertiv Liebert CRV SNMP/vertiv.humidity.high)-3
+    name: High return air humidity
+    priority: WARNING
+  - uuid: 733f372978504f84bcf183b4d115f4bf
+    expression: min(/Vertiv Liebert CRV SNMP/vertiv.temp.2,5m)>last(/Vertiv Liebert CRV SNMP/vertiv.temp.return.high)
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: last(/Vertiv Liebert CRV SNMP/vertiv.temp.2)<last(/Vertiv Liebert CRV SNMP/vertiv.temp.return.high)-1
+    name: High return air temperature
+    priority: WARNING
+  - uuid: 50d6d0b872a34a0595ab51893141eb58
+    expression: min(/Vertiv Liebert CRV SNMP/vertiv.temp.1,5m)>last(/Vertiv Liebert CRV SNMP/vertiv.temp.supply.high)
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: last(/Vertiv Liebert CRV SNMP/vertiv.temp.1)<last(/Vertiv Liebert CRV SNMP/vertiv.temp.supply.high)-1
+    name: High supply air temperature
+    priority: WARNING
+  - uuid: 0a2827ea21c64a28bfc4de7c518b462f
+    expression: max(/Vertiv Liebert CRV SNMP/vertiv.humidity.1,5m)<last(/Vertiv Liebert CRV SNMP/vertiv.humidity.low)
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: last(/Vertiv Liebert CRV SNMP/vertiv.humidity.1)>last(/Vertiv Liebert CRV SNMP/vertiv.humidity.low)+3
+    name: Low return air humidity
+    priority: WARNING
+  - uuid: 20fdc78df36e490295476318e21307c1
+    expression: max(/Vertiv Liebert CRV SNMP/vertiv.temp.1,5m)<last(/Vertiv Liebert CRV SNMP/vertiv.temp.supply.low)
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: last(/Vertiv Liebert CRV SNMP/vertiv.temp.1)>last(/Vertiv Liebert CRV SNMP/vertiv.temp.supply.low)+1
+    name: Low supply air temperature
+    priority: WARNING
+  graphs:
+  - uuid: 13150af2328a48b58b1bab1ed56fc61b
+    name: 'Vertiv CRV: Capacity'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.CoolingCapacity
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.FanCapacity
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.HeatingCapacity
+    - sortorder: '3'
+      color: F7941D
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.HumidifyingCapacity
+    - sortorder: '4'
+      color: A54FBC
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.DehumidifyingCapacity
+  - uuid: 85eb2e4dcb8c412fbb4a5b430a45c70e
+    name: 'Vertiv CRV: Relative humidity'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.humidity.1
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.humidity.2
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.humidity.setpoint
+  - uuid: 333036bedfed48e08d153354ef9cc43d
+    name: 'Vertiv CRV: Temperatures'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.temp.1
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.temp.2
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.temp.3
+    - sortorder: '3'
+      color: F7941D
+      item:
+        host: Vertiv Liebert CRV SNMP
+        key: vertiv.temp.setpoint

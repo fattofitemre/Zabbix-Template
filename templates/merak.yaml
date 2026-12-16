@@ -1,0 +1,143 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: b223d2bad5844bedb483d21f1378385c
+    template: merak
+    name: merak
+    groups:
+    - name: Box
+    items:
+    - uuid: 02c313ab8e2b4243887dde522853aa5b
+      name: Meraki Device Statuses
+      type: HTTP_AGENT
+      key: meraki.devices.statuses
+      value_type: TEXT
+      url: https://api.meraki.com/api/v1/organizations/{$MERAKI.ORG.ID}/devices/statuses
+      headers:
+      - name: X-Cisco-Meraki-API-Key
+        value: '{$MERAKI.API.KEY}'
+      - name: Accept
+        value: application/json
+    - uuid: b18391bd215c428db55dfd8ecc162edb
+      name: Meraki Organization ID
+      type: DEPENDENT
+      key: meraki.organization.id
+      value_type: TEXT
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $[0].id
+      master_item:
+        key: meraki.organizations
+    - uuid: 7e0557336ca24576a5ba4a7995e0a918
+      name: Meraki Organization Name
+      type: DEPENDENT
+      key: meraki.organization.name
+      value_type: TEXT
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $[0].name
+      master_item:
+        key: meraki.organizations
+    - uuid: 19aa234026b745fb9a18599866d5d237
+      name: Meraki Organizations
+      type: HTTP_AGENT
+      key: meraki.organizations
+      value_type: TEXT
+      description: ']'
+      url: https://api.meraki.com/api/v1/organizations
+      query_fields:
+      - name: X-Cisco-Meraki-API-Key
+      headers:
+      - name: X-Cisco-Meraki-API-Key
+        value: '{$MERAKI.API.KEY}'
+      - name: Accept
+        value: application/json
+    discovery_rules:
+    - uuid: 71a11968ec374f92ac99eb24ad29620b
+      name: Meraki Device Discovery
+      type: DEPENDENT
+      key: meraki.device.discovery
+      item_prototypes:
+      - uuid: caa7a3285a3345ab84065851dd7e97dc
+        name: Meraki {#NAME}
+        type: DEPENDENT
+        key: meraki.device.lanip[{#SERIAL}]
+        value_type: TEXT
+        description: 'Serial: {#SERIAL}
+
+          IP: {#LANIP}
+
+          Model: {#MODEL}
+
+          '
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $[?(@.serial=="{#SERIAL}")].lanIp.first()
+        master_item:
+          key: meraki.devices.statuses
+      - uuid: 0b7f7c119c0542f78c6f858a49e614fc
+        name: '{#NAME} [{#LANIP}]'
+        type: DEPENDENT
+        key: meraki.device.status[{#SERIAL}]
+        value_type: TEXT
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - $[?(@.serial=="{#SERIAL}")].status.first()
+        master_item:
+          key: meraki.devices.statuses
+        trigger_prototypes:
+        - uuid: 09ec9c20617642a3b497d3a91762eb42
+          expression: last(/merak/meraki.device.status[{#SERIAL}])<>"online"
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: last(/merak/meraki.device.status[{#SERIAL}])="online"
+          name: 'Meraki Device Offline: {#NAME} ({#LANIP})'
+          opdata: Serial={#SERIAL}, Model={#MODEL}
+          priority: DISASTER
+          manual_close: 'YES'
+          tags:
+          - tag: device
+            value: '{#NAME}'
+          - tag: ip
+            value: '{#LANIP}'
+          - tag: model
+            value: '{#MODEL}'
+          - tag: serial
+            value: '{#SERIAL}'
+          - tag: type
+            value: '{#TYPE}'
+      master_item:
+        key: meraki.devices.statuses
+      lld_macro_paths:
+      - lld_macro: '{#IP}'
+        path: $.lanIp
+      - lld_macro: '{#LANIP}'
+        path: $.lanIp
+      - lld_macro: '{#MODEL}'
+        path: $.model
+      - lld_macro: '{#NAME}'
+        path: $.name
+      - lld_macro: '{#SERIAL}'
+        path: $.serial
+      - lld_macro: '{#STATUS}'
+        path: $.status
+      - lld_macro: '{#TYPE}'
+        path: $.productType
+    macros:
+    - macro: '{$MERAKI.API.KEY}'
+      value: ''
+    - macro: '{$MERAKI.ORG.ID}'
+      value: ''

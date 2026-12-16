@@ -1,0 +1,1055 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: a988e1a32d124a779043efb20d7b7bce
+    name: Vertiv
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: f4569b37dbbd47babc2b5af215aec0f2
+    template: Vertiv-AC-Template New
+    name: Vertiv-AC-Template New
+    groups:
+    - name: Box
+    - name: Vertiv
+    items:
+    - uuid: 2c13c96d7c7e4834a071e9c613ec297f
+      name: Agent - FW Version
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.3.0
+      key: lgpAgentIdentFirmwareVersion
+      delay: '600'
+      history: 90d
+      value_type: TEXT
+      inventory_link: SOFTWARE
+      tags:
+      - tag: Application
+        value: Agent
+    - uuid: 6c7fd651b8a94b2bafdb1c7a10662588
+      name: Agent - Manufacturer
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.1.0
+      key: lgpAgentIdentManufacturer
+      delay: '600'
+      history: 90d
+      value_type: TEXT
+      inventory_link: VENDOR
+      tags:
+      - tag: Application
+        value: Agent
+    - uuid: eda0c9d30e30482e97d8ef616a745bf9
+      name: Agent - Model
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.2.0
+      key: lgpAgentIdentModel
+      delay: '600'
+      history: 90d
+      value_type: TEXT
+      inventory_link: HARDWARE
+      tags:
+      - tag: Application
+        value: Agent
+    - uuid: faf17dc0ea6044f8ad883a9ef872aba3
+      name: Agent - Part Number
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.5.0
+      key: lgpAgentIdentPartNumber
+      delay: '600'
+      history: 90d
+      value_type: TEXT
+      inventory_link: MODEL
+      tags:
+      - tag: Application
+        value: Agent
+    - uuid: 940a5cb686bf43a5baa71dca663409de
+      name: Agent - Serial Number
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.4.0
+      key: lgpAgentIdentSerialNumber
+      delay: '600'
+      history: 90d
+      value_type: TEXT
+      inventory_link: SERIALNO_A
+      tags:
+      - tag: Application
+        value: Agent
+    - uuid: cdc17d97b345482e93e5bc7e64a12c4d
+      name: Temperature - Control Measurement
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3.1
+      key: lgpEnvControlTemperatureMeasurementDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: 2deb0ca65c3d490fad74b756364f54af
+      name: 'Temperature - Digital Scroll Compressor #1'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3.7
+      key: lgpEnvDigitalScrollCompressor1TemperatureMeasurementDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: d6039b5c5e0543fa9b51354973a962ad
+      name: 'Temperature - Digital Scroll Compressor #2'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3.8
+      key: lgpEnvDigitalScrollCompressor2TemperatureMeasurementDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: 9e0553d1f99d48fba953b061d0a3c74d
+      name: Humidity - High Threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.4.2
+      key: lgpEnvHumidityHighThresholdRel
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Humidity
+    - uuid: 6881cedd04a044689aaaa26b6d5bbcf8
+      name: Humidity - Low Threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.5.1
+      key: lgpEnvHumidityLowThresholdRel
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Humidity
+    - uuid: b77cd6aaaf614a729cc63988ff69089c
+      name: Humidity - Measurement
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.3.1
+      key: lgpEnvHumidityMeasurementRel
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Humidity
+    - uuid: 972d817c59a8404d8a48ad2923a41935
+      name: Humidity - Setpoint
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.1.0
+      key: lgpEnvHumiditySettingRel
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Humidity
+    - uuid: 78e39baba8da412aa7fc5face974442e
+      name: Humidity - Tolerance
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.2.2.2.0
+      key: lgpEnvHumidityToleranceRel
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Humidity
+    - uuid: 87c6e267c6b1406e8f1bd2e3df6a0984
+      name: Temperature - Return Air
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3.3
+      key: lgpEnvReturnAirTemperatureMeasurementDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: 936ab2f3353b48d9ba0ccbb20cd6deec
+      name: Status - Audible Alarm Output
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.11.0
+      key: lgpEnvStateAudibleAlarm
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+      triggers:
+      - uuid: 058d24bfc95e4ecaa80281b44ae0d1fd
+        expression: last(/Vertiv-AC-Template New/lgpEnvStateAudibleAlarm)=1
+        name: '{HOST.NAME} Audible Alarm Output is ({ITEM.VALUE1})'
+        priority: WARNING
+    - uuid: 449810e175f74707bb91c81372e62344
+      name: Status - Cooling
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.2.0
+      key: lgpEnvStateCooling
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 6880481eee9f40c7a4b722ad03b4e340
+      name: Status - Utilised Cooling Capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.9.0
+      key: lgpEnvStateCoolingCapacity
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: dc078970d91a456ea94cf9710d1c6a90
+      name: Status - Dehumidifying
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.5.0
+      key: lgpEnvStateDehumidifying
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 5a4f9fce2c9b4b8f8202979ef32983a9
+      name: Status - Utilised Dehumidifying Capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.18.0
+      key: lgpEnvStateDehumidifyingCapacity
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 67e0d8fdbaeb452c8acf22c91f897b1c
+      name: Status - Econocycle
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.6.0
+      key: lgpEnvStateEconoCycle
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 00c0016bd63540fa96cde3946d381f98
+      name: Status - Electric Heater
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.21.0
+      key: lgpEnvStateElectricHeater
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: d7a953d1e70a48b89ae5174ed28f3396
+      name: Status - Fan
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.7.0
+      key: lgpEnvStateFan
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 8e82a188dffc4af883005ccdeaa38245
+      name: Status - Utilised Fan Capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.16.0
+      key: lgpEnvStateFanCapacity
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 87b62cf4df1142358db9c2def70b9132
+      name: Status - Free Cooling
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.20.0
+      key: lgpEnvStateFreeCooling
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateFreeCooling
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: ced5f8ba241f430183dea79904ca5c37
+      name: Status - Utilised Free Cooling Capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.17.0
+      key: lgpEnvStateFreeCoolingCapacity
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 7cb2cf8c17fb49b882a95990e1a41fc4
+      name: Status - General Alarm Output
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.8.0
+      key: lgpEnvStateGeneralAlarmOutput
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+      triggers:
+      - uuid: ff622a2fa5b04eb6b6995cb60c8ce406
+        expression: last(/Vertiv-AC-Template New/lgpEnvStateGeneralAlarmOutput)=1
+        name: '{HOST.NAME} General Alarm Output is ({ITEM.VALUE1})'
+        priority: DISASTER
+    - uuid: 647519ba9a64478787d899b1c0455606
+      name: Status - Heating
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.3.0
+      key: lgpEnvStateHeating
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 9d2662fa5e7849d88470b8d3b8c0b937
+      name: Status - Utilised Heating Capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.10.0
+      key: lgpEnvStateHeatingCapacity
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 8fec62b7486744d1a1d6ddffca7a023a
+      name: Status - Hot Water
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.22.0
+      key: lgpEnvStateHotWater
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 3edfd3b8580a445b824f42efd404e6b7
+      name: Status - Humidifying
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.4.0
+      key: lgpEnvStateHumidifying
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: b28e2a42fec141a4a793f5f84acd93db
+      name: Status - Utilised Humidifying Capacity
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.19.0
+      key: lgpEnvStateHumidifyingCapacity
+      delay: '60'
+      history: 90d
+      units: '%'
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 28cd95a6ad544b00b84a44d9f10198e1
+      name: Status - Operating Mode
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.15.0
+      key: lgpEnvStateOperatingMode
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOperatingMode
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: f4d41e1aa7794cfcbc26fe6132885178
+      name: Status - Operating Reason
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.14.0
+      key: lgpEnvStateOperatingReason
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOperatingReason
+      tags:
+      - tag: Application
+        value: Status
+    - uuid: 3b95cb82874149c19b872eaf8e606e99
+      name: Status - System
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.3.1.0
+      key: lgpEnvStateSystem
+      delay: '60'
+      history: 90d
+      value_type: FLOAT
+      valuemap:
+        name: lgpEnvStateOnOffStby
+      tags:
+      - tag: Application
+        value: Status
+      triggers:
+      - uuid: 0664bfce400647d69b4f808aa1dcf306
+        expression: (last(/Vertiv-AC-Template New/lgpEnvStateSystem,#1)<>last(/Vertiv-AC-Template New/lgpEnvStateSystem,#2))>0
+        name: '{HOST.NAME} power changed to {ITEM.VALUE1}'
+        priority: INFO
+    - uuid: e34f1c8f437f481db893248897ca8f60
+      name: 'Statistics - Compressor #1 Run Time'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.1.0
+      key: lgpEnvStatisticsComp1RunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 5ec3705092da41f6b6c197404535d607
+      name: 'Statistics - Compressor #2 Run Time'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.2.0
+      key: lgpEnvStatisticsComp2RunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: af90adb6506740b38a99630d6c8f3c48
+      name: 'Statistics - Compressor #3 Run Time'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.17.0
+      key: lgpEnvStatisticsComp3RunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: ca9ef718f5004b5ab7657b7a7b627dbc
+      name: 'Statistics - Compressor #4 Run Time'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.18.0
+      key: lgpEnvStatisticsComp4RunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: d79fb058ec2941f2aa19581e35c11340
+      name: Statistics - Cooling Mode Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.10.0
+      key: lgpEnvStatisticsCoolingModeHrs
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 13bcc9bd62c94850b75f6d3d0e802877
+      name: Statistics - Dehumidify Mode Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.13.0
+      key: lgpEnvStatisticsDehumidifyModeHrs
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: fd4d1e6e03184d1d9fa4bc8382a89d9a
+      name: Statistics - Fan Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.3.0
+      key: lgpEnvStatisticsFanRunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: d92c8680e5c141d69423b15dbf4b0d66
+      name: Statistics - Free Cooling Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.16.0
+      key: lgpEnvStatisticsFreeCoolRunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 623ed9bdff544b1a81cdb69de506a594
+      name: Statistics - Heating Mode Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.11.0
+      key: lgpEnvStatisticsHeatingModeHrs
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 03718b8e96ea4e399adc37047da80a3e
+      name: Statistics - Hot Gas Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.14.0
+      key: lgpEnvStatisticsHotGasRunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 718b04f081cc4775825bcdab8edfbac8
+      name: Statistics - Hot Water Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.15.0
+      key: lgpEnvStatisticsHotWaterRunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: d12dc2dc3d234f3ab676803e22ec8241
+      name: Statistics - Humidify Mode Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.12.0
+      key: lgpEnvStatisticsHumidifyModeHrs
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 1b885bf10d014e6d9741bde810d9929f
+      name: Statistics - Humidifier Run Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.4.0
+      key: lgpEnvStatisticsHumRunHrs
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 4c0fbf75700347049d74a0025a14cfab
+      name: 'Statistics - Reheat #1 Run Time'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.7.0
+      key: lgpEnvStatisticsReheat1RunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: e32fa0678c874f34946f79695f67ccee
+      name: 'Statistics - Reheat #2 Run Time'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.8.0
+      key: lgpEnvStatisticsReheat2RunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: 817b7dd272d04f26a5622b0383514d0a
+      name: 'Statistics - Reheat #3 Run Time'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.6.9.0
+      key: lgpEnvStatisticsReheat3RunHr
+      delay: '600'
+      history: 90d
+      units: h
+      tags:
+      - tag: Application
+        value: Statistics
+    - uuid: cc1bd999da3944ec8e69671a1c3bebaa
+      name: Temperature - Supply Air
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3.2
+      key: lgpEnvSupplyAirTemperatureMeasurementDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: 947e4f6f2b25486e84ff255754c58092
+      name: Temperature - High Threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.4.1
+      key: lgpEnvTemperatureHighThresholdDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: 28c35237dcc045bd8ab35b57fcebb1f3
+      name: Temperature - Low Threshold
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.5.1
+      key: lgpEnvTemperatureLowThresholdDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: 6f120f8dbb154b88984c5050f94ded0f
+      name: Temperature - Setpoint
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.1.0
+      key: lgpEnvTemperatureSettingDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      tags:
+      - tag: Application
+        value: Temperature
+    - uuid: 5148c5a2b0e84303b6d0890e0105bbf6
+      name: Temperature - Tolerance
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.2.0
+      key: lgpEnvTemperatureToleranceDegC
+      delay: '60'
+      history: 90d
+      status: DISABLED
+      units: C
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.1'
+      tags:
+      - tag: Application
+        value: Temperature
+    discovery_rules:
+    - uuid: 1c01c9b8b4874230a251c8ab4dea348b
+      name: Flexible Device Table
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.476.1.42.3.9.30.1.60]
+      key: lgp.Flexible.Entry
+      delay: '600'
+      lifetime: 30d
+      enabled_lifetime_type: DISABLE_NEVER
+      item_prototypes:
+      - uuid: 904ac5b30fc14f6682a49a3e16fb9d91
+        name: lgpFlexibleEntryValue.{#SNMPINDEX}
+        type: SNMP_AGENT
+        snmp_oid: get[1.3.6.1.4.1.476.1.42.3.9.20.1.20.{#SNMPINDEX}]
+        key: lgp.Flexible.EntryValue[lgpFlexibleEntryValue.{#SNMPINDEX}]
+        delay: '600'
+        value_type: TEXT
+      - uuid: e2042909b0654fbb80a43d7dc59d6670
+        name: lgpFlexibleEntry.{#SNMPINDEX}]
+        type: SNMP_AGENT
+        snmp_oid: get[1.3.6.1.4.1.476.1.42.3.9.30.1.60.{#SNMPINDEX}]
+        key: lgp.Flexible.Entry[lgpFlexibleEntry.{#SNMPINDEX}]
+    - uuid: ec569b401e6f41c69828829ba47d6326
+      name: Managed Device Table
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.476.1.42.2.4.2.1.1]
+      key: lgpAgentDeviceIndex
+      delay: '600'
+      lifetime: 30d
+      enabled_lifetime_type: DISABLE_NEVER
+      item_prototypes:
+      - uuid: 0b40e52d4d454d8facf8a70d01784f0e
+        name: Managed Device $1 - FW Version
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.5.{#SNMPINDEX}
+        key: lgpAgentDeviceFirmwareVersion[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 388ebec6f7a34739af1e7eaed52db1a8
+        name: Managed Device $1 - Manufacturing Date
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.8.{#SNMPINDEX}
+        key: lgpAgentDeviceManufactureDate[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: c258dc422655428abc73b94950dc411e
+        name: Managed Device $1 - Manufacturer
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.3.{#SNMPINDEX}
+        key: lgpAgentDeviceManufacturer[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 08536c2c161b4d049149221f877148e2
+        name: Managed Device $1 - Model
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.4.{#SNMPINDEX}
+        key: lgpAgentDeviceModel[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 3be5bb4786c64a31a9d7e60d8d56ee84
+        name: Managed Device $1 - Serial Number
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.7.{#SNMPINDEX}
+        key: lgpAgentDeviceSerialNumber[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: bb94f0e23c2d4a368e7bd287e0283bf5
+        name: 'Managed Device $1 - Service Address #1'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.11.{#SNMPINDEX}
+        key: lgpAgentDeviceServiceAddrLine1[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 8e069880e8dc462ca521a6d835e62b81
+        name: 'Managed Device $1 - Service Address #2'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.12.{#SNMPINDEX}
+        key: lgpAgentDeviceServiceAddrLine2[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 1a8903468c014ad4be05ea5fa8ce409c
+        name: 'Managed Device $1 - Service Address #3'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.13.{#SNMPINDEX}
+        key: lgpAgentDeviceServiceAddrLine3[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: ec193159af15428dad86313bcda3dc36
+        name: 'Managed Device $1 - Service Address #4'
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.14.{#SNMPINDEX}
+        key: lgpAgentDeviceServiceAddrLine4[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 78de98e5c11341a1bdef82caabdc42e4
+        name: Managed Device $1 - Service Phone Number
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.10.{#SNMPINDEX}
+        key: lgpAgentDeviceServicePhoneNumber[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 79914bd093784161ae1b0fdefc142b30
+        name: Managed Device $1 - Site
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.16.{#SNMPINDEX}
+        key: lgpAgentDeviceSiteIdentifier[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 14612cc2cd074ab099547b3d72f23137
+        name: Managed Device $1 - Tag Number
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.17.{#SNMPINDEX}
+        key: lgpAgentDeviceTagNumber[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+      - uuid: 1844e6c17b4e4f97961b47c697d882c6
+        name: Managed Device $1 - Name
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.2.4.2.1.15.{#SNMPINDEX}
+        key: lgpAgentDeviceUnitName[{#SNMPINDEX}]
+        delay: '600'
+        history: 90d
+        value_type: TEXT
+        tags:
+        - tag: Application
+          value: Agent
+    - uuid: f89296424a8e4ed9af5ad7206c9b11ab
+      name: EntryUnitsOfMeasure
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#SNMPVALUE},1.3.6.1.4.1.476.1.42.3.9.20.1.30.1.2.1]
+      key: lgpFlexibleEntryUnitsOfMeasure
+      delay: 1h
+      item_prototypes:
+      - uuid: a87dbecace004c57a6daa6abac6af164
+        name: Entry Units Of Measure [{#SNMPVALUE}]
+        type: SNMP_AGENT
+        snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.30.1.2.1.{#SNMPINDEX}
+        key: lgpFlexibleEntryUnitsOfMeasure.[{#SNMPVALUE}]
+        value_type: LOG
+    valuemaps:
+    - uuid: ff485bd30dbf4aaebbaf36df7f5361a4
+      name: lgpEnvConfigDisabledEnabled
+      mappings:
+      - value: '1'
+        newvalue: enabled
+      - value: '2'
+        newvalue: disabled
+    - uuid: 9b4f0155fb3b4572af59cd1d6c3f970d
+      name: lgpEnvConfigHumidityControl
+      mappings:
+      - value: '1'
+        newvalue: relative
+      - value: '2'
+        newvalue: compensated
+      - value: '3'
+        newvalue: predictive
+    - uuid: da34b4c2368d4e498bf5b2734c15ad3c
+      name: lgpEnvConfigLocalTemperatureUnit
+      mappings:
+      - value: '1'
+        newvalue: celsius
+      - value: '2'
+        newvalue: farenheit
+    - uuid: 1a9dc86c01f44275a2db7099d6282be9
+      name: lgpEnvConfigLockout
+      mappings:
+      - value: '1'
+        newvalue: lockedOut
+      - value: '2'
+        newvalue: notLockedOut
+    - uuid: f2fe7d5efad54e12ac79c01be3973e1d
+      name: lgpEnvConfigManualAuto
+      mappings:
+      - value: '1'
+        newvalue: manual
+      - value: '2'
+        newvalue: auto
+    - uuid: 4a9c4eb5dd284e32ad3c0b5f26b940b5
+      name: lgpEnvConfigSleepMode
+      mappings:
+      - value: '1'
+        newvalue: enabled
+      - value: '2'
+        newvalue: disabled
+      - value: '3'
+        newvalue: auto
+    - uuid: be4d94b665a64cc6b8150086971555bb
+      name: lgpEnvConfigTempControlAlgorithm
+      mappings:
+      - value: '1'
+        newvalue: pi
+      - value: '2'
+        newvalue: pid
+      - value: '3'
+        newvalue: intelligent
+      - value: '4'
+        newvalue: proportional
+    - uuid: f884f46abef944598265d82d03f95ec2
+      name: lgpEnvStateFreeCooling
+      mappings:
+      - value: '1'
+        newvalue: 'on'
+      - value: '2'
+        newvalue: 'off'
+      - value: '3'
+        newvalue: start
+      - value: '4'
+        newvalue: unavailable
+    - uuid: 5cbc8479e43845ec8c076c310cec776c
+      name: lgpEnvStateOnOffStby
+      mappings:
+      - value: '1'
+        newvalue: 'on'
+      - value: '2'
+        newvalue: 'off'
+      - value: '3'
+        newvalue: standby
+    - uuid: 516421dcc4864791af4e9b27a1bb7483
+      name: lgpEnvStateOperatingMode
+      mappings:
+      - value: '1'
+        newvalue: manual
+      - value: '2'
+        newvalue: auto
+    - uuid: 00d25ce5640e481f89d305b448fb4ee8
+      name: lgpEnvStateOperatingReason
+      mappings:
+      - value: '1'
+        newvalue: none
+      - value: '2'
+        newvalue: localUser
+      - value: '3'
+        newvalue: alarm
+      - value: '4'
+        newvalue: schedule
+      - value: '5'
+        newvalue: remoteUser
+      - value: '6'
+        newvalue: externalDevice
+      - value: '7'
+        newvalue: localDisplay
+  triggers:
+  - uuid: d7f2aa5126dc4c91a2d874c5304ea5ab
+    expression: last(/Vertiv-AC-Template New/lgpEnvHumidityHighThresholdRel)<last(/Vertiv-AC-Template New/lgpEnvHumidityMeasurementRel)
+    name: '{HOST.NAME} High Humidity Alarm: ({ITEM.VALUE2})'
+    priority: AVERAGE
+    dependencies:
+    - name: '{HOST.NAME} power changed to {ITEM.VALUE1}'
+      expression: (last(/Vertiv-AC-Template New/lgpEnvStateSystem,#1)<>last(/Vertiv-AC-Template New/lgpEnvStateSystem,#2))>0
+  - uuid: ac68747d10fe4259960da6cf7d5d1188
+    expression: last(/Vertiv-AC-Template New/lgpEnvTemperatureHighThresholdDegC)<last(/Vertiv-AC-Template New/lgpEnvControlTemperatureMeasurementDegC)
+    name: '{HOST.NAME} High Temperature Alarm: ({ITEM.VALUE2})'
+    priority: HIGH
+    dependencies:
+    - name: '{HOST.NAME} power changed to {ITEM.VALUE1}'
+      expression: (last(/Vertiv-AC-Template New/lgpEnvStateSystem,#1)<>last(/Vertiv-AC-Template New/lgpEnvStateSystem,#2))>0
+  - uuid: 68b00bd6e02d4a1f938c2622c7b1f067
+    expression: last(/Vertiv-AC-Template New/lgpEnvHumidityLowThresholdRel)>last(/Vertiv-AC-Template New/lgpEnvHumidityMeasurementRel)
+    name: '{HOST.NAME} Low Humidity Alarm: ({ITEM.VALUE2})'
+    priority: AVERAGE
+    dependencies:
+    - name: '{HOST.NAME} power changed to {ITEM.VALUE1}'
+      expression: (last(/Vertiv-AC-Template New/lgpEnvStateSystem,#1)<>last(/Vertiv-AC-Template New/lgpEnvStateSystem,#2))>0
+  - uuid: d5f086809e3f477fb39ea07d3c54d1eb
+    expression: last(/Vertiv-AC-Template New/lgpEnvTemperatureLowThresholdDegC)>last(/Vertiv-AC-Template New/lgpEnvControlTemperatureMeasurementDegC)
+    name: '{HOST.NAME} Low Temperature Alarm: ({ITEM.VALUE2})'
+    priority: AVERAGE
+    dependencies:
+    - name: '{HOST.NAME} power changed to {ITEM.VALUE1}'
+      expression: (last(/Vertiv-AC-Template New/lgpEnvStateSystem,#1)<>last(/Vertiv-AC-Template New/lgpEnvStateSystem,#2))>0
+  - uuid: 62570b04ad9b466191fcf1e70fc61d74
+    expression: last(/Vertiv-AC-Template New/lgpEnvStateSystem)=2 and last(/Vertiv-AC-Template New/lgpEnvStateOperatingReason)=3
+    name: '{HOST.NAME} status changed to {ITEM.VALUE1} due to {ITEM.VALUE2}'
+    priority: HIGH
+  graphs:
+  - uuid: aadaaeefa7eb4d15b3944e7f3d89ae60
+    name: Humidity
+    graph_items:
+    - color: 00C800
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvHumidityHighThresholdRel
+    - sortorder: '1'
+      color: C80000
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvHumidityLowThresholdRel
+    - sortorder: '2'
+      color: 0000C8
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvHumidityMeasurementRel
+    - sortorder: '3'
+      color: C800C8
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvHumiditySettingRel
+  - uuid: de81bc5d8c9e49b9a22283d256be8ed1
+    name: Temperature
+    graph_items:
+    - color: 00C800
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvControlTemperatureMeasurementDegC
+    - sortorder: '1'
+      color: C80000
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvTemperatureSettingDegC
+    - sortorder: '2'
+      color: 0000C8
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvTemperatureHighThresholdDegC
+    - sortorder: '3'
+      color: C800C8
+      item:
+        host: Vertiv-AC-Template New
+        key: lgpEnvTemperatureLowThresholdDegC

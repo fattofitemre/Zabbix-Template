@@ -1,0 +1,53 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 4183e8562c154c59a7f61f35d5f5fa43
+    template: FortiGate IPsec Dialup VPN Discovery
+    name: FortiGate IPsec Dialup VPN Discovery
+    groups:
+    - name: Box
+    items:
+    - uuid: d6948a34ed6349b1a1412d1aef0f45f5
+      name: FortiGate IPsec Active Tunnel Count
+      type: SNMP_AGENT
+      snmp_oid: FORTINET-FORTIGATE-MIB::fgVpnTunnelUpCount.0
+      key: fortigate.vpn.tunnel.up.count
+    discovery_rules:
+    - uuid: cecd16e366c14b1cb760baf2c5828ad1
+      name: FortiGate IPsec Dialup VPN Discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#VPNNAME},FORTINET-FORTIGATE-MIB::fgVpn2DialupPhase1Name]
+      key: fortigate.vpn.dialup.discovery
+      item_prototypes:
+      - uuid: 4bfae4a51796482b8286b40d924608ad
+        name: VPN {#VPNNAME} In Traffic
+        type: SNMP_AGENT
+        snmp_oid: FORTINET-FORTIGATE-MIB::fgVpn2DialupInOctets.{#SNMPINDEX}
+        key: fortigate.vpn.dialup.in[{#SNMPINDEX}]
+        units: Bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+      - uuid: e279df4dd47745009460f5d70cd7c1f0
+        name: VPN {#VPNNAME} Out Traffic
+        type: SNMP_AGENT
+        snmp_oid: FORTINET-FORTIGATE-MIB::fgVpn2DialupOutOctets.{#SNMPINDEX}
+        key: fortigate.vpn.dialup.out[{#SNMPINDEX}]
+        units: Bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+      - uuid: af49f34915244d529045e4dc4e2c6221
+        name: VPN {#VPNNAME} Timeout
+        type: SNMP_AGENT
+        snmp_oid: FORTINET-FORTIGATE-MIB::fgVpn2DialupTimeout.{#SNMPINDEX}
+        key: fortigate.vpn.dialup.timeout[{#SNMPINDEX}]
+        units: s

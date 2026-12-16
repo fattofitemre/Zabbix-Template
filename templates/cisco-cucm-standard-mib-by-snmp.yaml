@@ -1,0 +1,747 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  - uuid: e2b3319991da48a4ac8403addc8c8184
+    name: Cisco CUCM
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: '91000000000040008000000000000001'
+    template: Cisco CUCM Standard MIB by SNMP
+    name: Cisco CUCM Standard MIB by SNMP
+    description: 'Zabbix 7.4 template generated from the supplied CUCM/UCOS SNMP walks
+
+      and corrected CUCM Serviceability SOAP templates.
+
+      Supported by the captured data: system identity and uptime, process count,
+
+      per-core CPU load, physical memory/fixed-disk storage, and Ethernet interfaces.
+
+      The supplied walks do not expose Cisco enterprise objects below
+
+      .1.3.6.1.4.1, so CUCM service, phone, trunk and registration counters are
+
+      Numeric OIDs are used; MIB files are not required.
+
+
+      SOAP monitoring is disabled at trigger level by default. Define
+
+      {$ZABBIX_APIUSER_UC}, set {$ZABBIX_APIPASS_UC} as Secret text, then set
+
+      {$CUCM.API.MONITOR}=1. Enable service triggers per applicable node with
+
+      context macros such as {$CUCM.SERVICE.TRIGGER:"Cisco CallManager"}=1.
+
+      MGCP instance names can be overridden with {$CUCM.MGCP.PORT.1}..4.
+
+      '
+    groups:
+    - name: Box
+    - name: Cisco
+    - name: Cisco CUCM
+    items:
+    - uuid: '91000000000040008000000000000043'
+      name: Database replication state
+      type: DEPENDENT
+      key: cucm.db.replication.state
+      history: 30d
+      valuemap:
+        name: CUCM replication state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"Replicate_State")]/*[local-name()="Value"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim(); if (!/^\d+$/.test(v)) { throw "Numeric counter missing or invalid: " + value; } return v;'
+      master_item:
+        key: cucm.soap.replication.xml
+      tags:
+      - tag: component
+        value: database
+      triggers:
+      - uuid: '91000000000040008000000000000044'
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.DB.REPLICATION.TRIGGER}=1 and last(/Cisco CUCM Standard MIB by SNMP/cucm.db.replication.state)<>2'
+        name: 'CUCM: Database replication is not healthy'
+        priority: DISASTER
+    - uuid: '91000000000040008000000000000046'
+      name: 'MGCP {$CUCM.MGCP.PORT.1}: Active calls'
+      type: DEPENDENT
+      key: cucm.mgcp.calls.active[1]
+      history: 30d
+      value_type: LOG
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"{$CUCM.MGCP.PORT.1}") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim(); if (!/^\d+$/.test(v)) { throw "Numeric counter missing or invalid: " + value; } return v;'
+      master_item:
+        key: cucm.soap.mgcp.xml
+      tags:
+      - tag: component
+        value: voice-gateway
+    - uuid: '91000000000040008000000000000047'
+      name: 'MGCP {$CUCM.MGCP.PORT.2}: Active calls'
+      type: DEPENDENT
+      key: cucm.mgcp.calls.active[2]
+      history: 30d
+      value_type: LOG
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"{$CUCM.MGCP.PORT.2}") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim(); if (!/^\d+$/.test(v)) { throw "Numeric counter missing or invalid: " + value; } return v;'
+      master_item:
+        key: cucm.soap.mgcp.xml
+      tags:
+      - tag: component
+        value: voice-gateway
+    - uuid: '91000000000040008000000000000048'
+      name: 'MGCP {$CUCM.MGCP.PORT.3}: Active calls'
+      type: DEPENDENT
+      key: cucm.mgcp.calls.active[3]
+      history: 30d
+      value_type: LOG
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"{$CUCM.MGCP.PORT.3}") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim(); if (!/^\d+$/.test(v)) { throw "Numeric counter missing or invalid: " + value; } return v;'
+      master_item:
+        key: cucm.soap.mgcp.xml
+      tags:
+      - tag: component
+        value: voice-gateway
+    - uuid: '91000000000040008000000000000049'
+      name: 'MGCP {$CUCM.MGCP.PORT.4}: Active calls'
+      type: DEPENDENT
+      key: cucm.mgcp.calls.active[4]
+      history: 30d
+      value_type: LOG
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"{$CUCM.MGCP.PORT.4}") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim(); if (!/^\d+$/.test(v)) { throw "Numeric counter missing or invalid: " + value; } return v;'
+      master_item:
+        key: cucm.soap.mgcp.xml
+      tags:
+      - tag: component
+        value: voice-gateway
+    - uuid: '91000000000040008000000000000008'
+      name: Running processes
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.25.1.6.0]
+      key: cucm.processes.running
+      delay: 5m
+      history: 30d
+      tags:
+      - tag: component
+        value: processes
+      triggers:
+      - uuid: '91000000000040008000000000000009'
+        expression: min(/Cisco CUCM Standard MIB by SNMP/cucm.processes.running,10m)>{$CUCM.PROCESSES.WARN}
+        name: 'CUCM: Process count is high'
+        event_name: 'CUCM: Process count exceeds {$CUCM.PROCESSES.WARN} for 10m'
+        priority: WARNING
+        tags:
+        - tag: scope
+          value: performance
+    - uuid: '91000000000040008000000000000032'
+      name: 'Service: Cisco CallManager'
+      type: DEPENDENT
+      key: cucm.service.callmanager
+      history: 30d
+      valuemap:
+        name: CUCM service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco CallManager"]/*[local-name()="ServiceStatus"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim().toLowerCase(); if (v !== "started" && v !== "stopped") { throw "Service status missing or unknown: " + value; } return v === "started" ? 1 : 0;'
+      master_item:
+        key: cucm.soap.services.xml
+      tags:
+      - tag: component
+        value: cucm-service
+      triggers:
+      - uuid: '91000000000040008000000000000033'
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.SERVICE.TRIGGER:"Cisco CallManager"}=1 and last(/Cisco CUCM Standard MIB by SNMP/cucm.service.callmanager)=0'
+        name: 'CUCM: Cisco CallManager service is not started'
+        priority: DISASTER
+    - uuid: '91000000000040008000000000000034'
+      name: 'Service: A Cisco DB'
+      type: DEPENDENT
+      key: cucm.service.ciscodb
+      history: 30d
+      valuemap:
+        name: CUCM service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="A Cisco DB"]/*[local-name()="ServiceStatus"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim().toLowerCase(); if (v !== "started" && v !== "stopped") { throw "Service status missing or unknown: " + value; } return v === "started" ? 1 : 0;'
+      master_item:
+        key: cucm.soap.services.xml
+      tags:
+      - tag: component
+        value: cucm-service
+      triggers:
+      - uuid: '91000000000040008000000000000035'
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.SERVICE.TRIGGER:"A Cisco DB"}=1 and last(/Cisco CUCM Standard MIB by SNMP/cucm.service.ciscodb)=0'
+        name: 'CUCM: A Cisco DB service is not started'
+        priority: DISASTER
+    - uuid: '91000000000040008000000000000036'
+      name: 'Service: Cisco CTIManager'
+      type: DEPENDENT
+      key: cucm.service.ctimanager
+      history: 30d
+      valuemap:
+        name: CUCM service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco CTIManager"]/*[local-name()="ServiceStatus"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim().toLowerCase(); if (v !== "started" && v !== "stopped") { throw "Service status missing or unknown: " + value; } return v === "started" ? 1 : 0;'
+      master_item:
+        key: cucm.soap.services.xml
+      tags:
+      - tag: component
+        value: cucm-service
+      triggers:
+      - uuid: '91000000000040008000000000000037'
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.SERVICE.TRIGGER:"Cisco CTIManager"}=1 and last(/Cisco CUCM Standard MIB by SNMP/cucm.service.ctimanager)=0'
+        name: 'CUCM: Cisco CTIManager service is not started'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: '91000000000040008000000000000038'
+      name: 'Service: Cisco Database Layer Monitor'
+      type: DEPENDENT
+      key: cucm.service.dblayer
+      history: 30d
+      valuemap:
+        name: CUCM service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco Database Layer Monitor"]/*[local-name()="ServiceStatus"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim().toLowerCase(); if (v !== "started" && v !== "stopped") { throw "Service status missing or unknown: " + value; } return v === "started" ? 1 : 0;'
+      master_item:
+        key: cucm.soap.services.xml
+      tags:
+      - tag: component
+        value: cucm-service
+      triggers:
+      - uuid: '91000000000040008000000000000039'
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.SERVICE.TRIGGER:"Cisco Database Layer Monitor"}=1 and last(/Cisco CUCM Standard MIB by SNMP/cucm.service.dblayer)=0'
+        name: 'CUCM: Cisco Database Layer Monitor is not started'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: '91000000000040008000000000000040'
+      name: 'Service: Cisco Tftp'
+      type: DEPENDENT
+      key: cucm.service.tftp
+      history: 30d
+      valuemap:
+        name: CUCM service state
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][normalize-space(string(*[local-name()="ServiceName"]))="Cisco Tftp"]/*[local-name()="ServiceStatus"]/text())[1]
+        error_handler: DISCARD_VALUE
+      - type: JAVASCRIPT
+        parameters:
+        - 'var v = value.trim().toLowerCase(); if (v !== "started" && v !== "stopped") { throw "Service status missing or unknown: " + value; } return v === "started" ? 1 : 0;'
+      master_item:
+        key: cucm.soap.services.xml
+      tags:
+      - tag: component
+        value: cucm-service
+      triggers:
+      - uuid: '91000000000040008000000000000041'
+        expression: '{$CUCM.API.MONITOR}=1 and {$CUCM.SERVICE.TRIGGER:"Cisco Tftp"}=1 and last(/Cisco CUCM Standard MIB by SNMP/cucm.service.tftp)=0'
+        name: 'CUCM: Cisco Tftp service is not started'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: '91000000000040008000000000000045'
+      name: 'SOAP: MGCP PRI counters XML'
+      type: HTTP_AGENT
+      key: cucm.soap.mgcp.xml
+      delay: 2m
+      history: 1d
+      value_type: TEXT
+      authtype: BASIC
+      username: '{$ZABBIX_APIUSER_UC}'
+      password: '{$ZABBIX_APIPASS_UC}'
+      timeout: 20s
+      url: https://{HOST.IP}:443/perfmonservice/services/PerfmonPort
+      post_type: XML
+      posts: "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:soap=\"http://schemas.cisco.com/ast/soap\" >\n  <soapenv:Body>\n    <soap:perfmonCollectCounterData>\n      <host>{HOST.DNS}</host>\n      <Object>Cisco  MGCP PRI Device</Object>\n    </soap:perfmonCollectCounterData>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      headers:
+      - name: SOAPAction
+        value: '"http://schemas.cisco.com/ast/soap/action/#PerfmonPort#perfmonCollectCounterData"'
+      - name: Content-Type
+        value: text/xml; charset=utf-8
+      request_method: POST
+      tags:
+      - tag: component
+        value: cucm-api
+    - uuid: '91000000000040008000000000000042'
+      name: 'SOAP: Database replication XML'
+      type: HTTP_AGENT
+      key: cucm.soap.replication.xml
+      delay: 2m
+      history: 1d
+      value_type: TEXT
+      authtype: BASIC
+      username: '{$ZABBIX_APIUSER_UC}'
+      password: '{$ZABBIX_APIPASS_UC}'
+      timeout: 20s
+      url: https://{HOST.IP}:443/perfmonservice/services/PerfmonPort
+      post_type: XML
+      posts: "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:soap=\"http://schemas.cisco.com/ast/soap\" >\n  <soapenv:Body>\n    <soap:perfmonCollectCounterData>\n      <host>{HOST.DNS}</host>\n      <Object>Number  of Replicates Created and State of Replication</Object>\n    </soap:perfmonCollectCounterData>\n  </soapenv:Body>\n </soapenv:Envelope>\n"
+      headers:
+      - name: SOAPAction
+        value: '"http://schemas.cisco.com/ast/soap/action/#PerfmonPort#perfmonCollectCounterData"'
+      - name: Content-Type
+        value: text/xml; charset=utf-8
+      request_method: POST
+      tags:
+      - tag: component
+        value: cucm-api
+    - uuid: '91000000000040008000000000000030'
+      name: 'SOAP: Control Center service status XML'
+      type: HTTP_AGENT
+      key: cucm.soap.services.xml
+      delay: 2m
+      history: 1d
+      value_type: TEXT
+      authtype: BASIC
+      username: '{$ZABBIX_APIUSER_UC}'
+      password: '{$ZABBIX_APIPASS_UC}'
+      timeout: 20s
+      url: https://{HOST.IP}:443/controlcenterservice/services/ControlCenterServicesPort
+      post_type: XML
+      posts: "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\"\n                  xmlns:soap=\" http://schemas.cisco.com/ast/soap\">\n  <soapenv:Body>\n    <soap:soapGetServiceStatus>\n      <ServiceStatus></ServiceStatus>\n     </soap:soapGetServiceStatus>\n  </soapenv:Body>\n</soapenv:Envelope>\n"
+      headers:
+      - name: SOAPAction
+        value: '"http://schemas.cisco.com/ast/soap/action/#ControlCenterServicesPort#soapGetServiceStatus"'
+      - name: Content-Type
+        value: text/xml; charset=utf-8
+      request_method: POST
+      tags:
+      - tag: component
+        value: cucm-api
+      triggers:
+      - uuid: '91000000000040008000000000000031'
+        expression: '{$CUCM.API.MONITOR}=1 and nodata(/Cisco CUCM Standard MIB by SNMP/cucm.soap.services.xml,10m)=1'
+        name: 'CUCM: Service Status API has no data'
+        priority: HIGH
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: '91000000000040008000000000000005'
+      name: System uptime
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.25.1.1.0]
+      key: cucm.system.uptime
+      delay: 2m
+      history: 30d
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      tags:
+      - tag: component
+        value: system
+      triggers:
+      - uuid: '91000000000040008000000000000006'
+        expression: nodata(/Cisco CUCM Standard MIB by SNMP/cucm.system.uptime,10m)=1
+        name: 'CUCM: No SNMP data for 10 minutes'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: availability
+      - uuid: '91000000000040008000000000000007'
+        expression: last(/Cisco CUCM Standard MIB by SNMP/cucm.system.uptime)<10m
+        name: 'CUCM: Server has restarted'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: scope
+          value: notice
+    - uuid: '91000000000040008000000000000002'
+      name: System description
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.1.0]
+      key: system.descr
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: OS
+      tags:
+      - tag: component
+        value: system
+    - uuid: '91000000000040008000000000000003'
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.5.0]
+      key: system.name
+      delay: 1h
+      history: 7d
+      value_type: CHAR
+      inventory_link: NAME
+      tags:
+      - tag: component
+        value: system
+    - uuid: '91000000000040008000000000000004'
+      name: System object ID
+      type: SNMP_AGENT
+      snmp_oid: get[.1.3.6.1.2.1.1.2.0]
+      key: system.objectid
+      delay: 1d
+      history: 7d
+      value_type: CHAR
+      tags:
+      - tag: component
+        value: system
+    discovery_rules:
+    - uuid: '91000000000040008000000000000010'
+      name: CPU core discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#CPUINDEX},.1.3.6.1.2.1.25.3.3.1.1]
+      key: cucm.cpu.discovery
+      delay: 1h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: '91000000000040008000000000000011'
+        name: 'CPU {#CPUINDEX}: Utilization'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.3.3.1.2.{#SNMPINDEX}]
+        key: cucm.cpu.util[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: '%'
+        tags:
+        - tag: component
+          value: cpu
+        trigger_prototypes:
+        - uuid: '91000000000040008000000000000012'
+          expression: min(/Cisco CUCM Standard MIB by SNMP/cucm.cpu.util[{#SNMPINDEX}],10m)>{$CUCM.CPU.WARN}
+          name: 'CUCM: CPU {#CPUINDEX} utilization is high'
+          event_name: 'CUCM: CPU {#CPUINDEX} utilization exceeds {$CUCM.CPU.WARN}% for 10m'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+    - uuid: '91000000000040008000000000000018'
+      name: Ethernet interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFNAME},.1.3.6.1.2.1.2.2.1.2,{#IFADMIN},.1.3.6.1.2.1.2.2.1.7,{#IFOPER},.1.3.6.1.2.1.2.2.1.8]
+      key: cucm.net.if.discovery
+      delay: 1h
+      filter:
+        conditions:
+        - macro: '{#IFNAME}'
+          value: ^eth.*$
+      lifetime: 30d
+      item_prototypes:
+      - uuid: '91000000000040008000000000000019'
+        name: 'Interface {#IFNAME}: Administrative status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}]
+        key: cucm.net.if.admin[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: IF-MIB status
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: '91000000000040008000000000000024'
+        name: 'Interface {#IFNAME}: Inbound errors'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}]
+        key: cucm.net.if.in.errors[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+        trigger_prototypes:
+        - uuid: '91000000000040008000000000000025'
+          expression: min(/Cisco CUCM Standard MIB by SNMP/cucm.net.if.in.errors[{#SNMPINDEX}],5m)>{$NET.IF.ERRORS.WARN}
+          name: 'CUCM: Interface {#IFNAME} has inbound errors'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+      - uuid: '91000000000040008000000000000022'
+        name: 'Interface {#IFNAME}: Bits received'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.10.{#SNMPINDEX}]
+        key: cucm.net.if.in[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: '91000000000040008000000000000020'
+        name: 'Interface {#IFNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}]
+        key: cucm.net.if.oper[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        valuemap:
+          name: IF-MIB status
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      - uuid: '91000000000040008000000000000026'
+        name: 'Interface {#IFNAME}: Outbound errors'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}]
+        key: cucm.net.if.out.errors[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+        trigger_prototypes:
+        - uuid: '91000000000040008000000000000027'
+          expression: min(/Cisco CUCM Standard MIB by SNMP/cucm.net.if.out.errors[{#SNMPINDEX}],5m)>{$NET.IF.ERRORS.WARN}
+          name: 'CUCM: Interface {#IFNAME} has outbound errors'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: performance
+      - uuid: '91000000000040008000000000000023'
+        name: 'Interface {#IFNAME}: Bits sent'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.2.2.1.16.{#SNMPINDEX}]
+        key: cucm.net.if.out[{#SNMPINDEX}]
+        delay: 2m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        - type: MULTIPLIER
+          parameters:
+          - '8'
+        tags:
+        - tag: component
+          value: network
+        - tag: interface
+          value: '{#IFNAME}'
+      trigger_prototypes:
+      - uuid: '91000000000040008000000000000021'
+        expression: last(/Cisco CUCM Standard MIB by SNMP/cucm.net.if.admin[{#SNMPINDEX}])=1 and last(/Cisco CUCM Standard MIB by SNMP/cucm.net.if.oper[{#SNMPINDEX}])<>1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco CUCM Standard MIB by SNMP/cucm.net.if.oper[{#SNMPINDEX}])=1 or last(/Cisco CUCM Standard MIB by SNMP/cucm.net.if.admin[{#SNMPINDEX}])<>1
+        name: 'CUCM: Interface {#IFNAME} link is down'
+        priority: HIGH
+        tags:
+        - tag: scope
+          value: availability
+    - uuid: '91000000000040008000000000000013'
+      name: Memory and fixed-disk discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#STORDESCR},.1.3.6.1.2.1.25.2.3.1.3,{#STORTYPE},.1.3.6.1.2.1.25.2.3.1.2,{#ALLOCUNITS},.1.3.6.1.2.1.25.2.3.1.4]
+      key: cucm.storage.discovery
+      delay: 1h
+      filter:
+        evaltype: AND
+        conditions:
+        - macro: '{#STORDESCR}'
+          value: ^/var/lib/containers/storage/overlay$
+          operator: NOT_MATCHES_REGEX
+        - macro: '{#STORTYPE}'
+          value: ^\.1\.3\.6\.1\.2\.1\.25\.2\.1\.(2|4)$
+      lifetime: 30d
+      item_prototypes:
+      - uuid: '91000000000040008000000000000014'
+        name: 'Storage {#STORDESCR}: Total space'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.5.{#SNMPINDEX}]
+        key: cucm.storage.total[{#SNMPINDEX}]
+        delay: 10m
+        history: 30d
+        units: B
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '{#ALLOCUNITS}'
+        tags:
+        - tag: component
+          value: storage
+        - tag: storage
+          value: '{#STORDESCR}'
+      - uuid: '91000000000040008000000000000015'
+        name: 'Storage {#STORDESCR}: Used space'
+        type: SNMP_AGENT
+        snmp_oid: get[.1.3.6.1.2.1.25.2.3.1.6.{#SNMPINDEX}]
+        key: cucm.storage.used[{#SNMPINDEX}]
+        delay: 10m
+        history: 30d
+        units: B
+        preprocessing:
+        - type: MULTIPLIER
+          parameters:
+          - '{#ALLOCUNITS}'
+        tags:
+        - tag: component
+          value: storage
+        - tag: storage
+          value: '{#STORDESCR}'
+      - uuid: '91000000000040008000000000000016'
+        name: 'Storage {#STORDESCR}: Utilization'
+        type: CALCULATED
+        key: cucm.storage.util[{#SNMPINDEX}]
+        delay: 10m
+        history: 30d
+        units: '%'
+        params: 100*last(//cucm.storage.used[{#SNMPINDEX}])/last(//cucm.storage.total[{#SNMPINDEX}])
+        tags:
+        - tag: component
+          value: storage
+        - tag: storage
+          value: '{#STORDESCR}'
+        trigger_prototypes:
+        - uuid: '91000000000040008000000000000017'
+          expression: min(/Cisco CUCM Standard MIB by SNMP/cucm.storage.util[{#SNMPINDEX}],15m)>{$CUCM.STORAGE.WARN:"{#STORDESCR}"}
+          name: 'CUCM: Storage {#STORDESCR} utilization is high'
+          event_name: 'CUCM: Storage {#STORDESCR} exceeds {$CUCM.STORAGE.WARN:"{#STORDESCR}"}% for 15m'
+          priority: WARNING
+          tags:
+          - tag: scope
+            value: capacity
+    macros:
+    - macro: '{$CUCM.API.MONITOR}'
+      value: '0'
+      description: Set to 1 after API credentials and HOST.DNS are configured.
+    - macro: '{$CUCM.CPU.WARN}'
+      value: '85'
+      description: Per-core CPU warning threshold in percent.
+    - macro: '{$CUCM.DB.REPLICATION.TRIGGER}'
+      value: '0'
+      description: Set to 1 on the node where replication state should be monitored.
+    - macro: '{$CUCM.MGCP.PORT.1}'
+      value: S0_SU1_DS1-0
+    - macro: '{$CUCM.MGCP.PORT.2}'
+      value: S0_SU1_DS1-1
+    - macro: '{$CUCM.MGCP.PORT.3}'
+      value: S0_SU1_DS1-2
+    - macro: '{$CUCM.MGCP.PORT.4}'
+      value: S0_SU1_DS1-3
+    - macro: '{$CUCM.PROCESSES.WARN}'
+      value: '3000'
+      description: Running-process warning threshold.
+    - macro: '{$CUCM.SERVICE.TRIGGER}'
+      value: '0'
+      description: Base service trigger switch. Use service-name context macros on applicable nodes.
+    - macro: '{$CUCM.STORAGE.WARN}'
+      value: '90'
+      description: Memory/fixed-disk utilization warning threshold in percent; context overrides are supported.
+    - macro: '{$NET.IF.ERRORS.WARN}'
+      value: '1'
+      description: Interface input/output error rate warning threshold per second.
+    - macro: '{$ZABBIX_APIPASS_UC}'
+      type: SECRET_TEXT
+      description: CUCM API password. Enter the value on the host/template after import.
+    - macro: '{$ZABBIX_APIUSER_UC}'
+      description: CUCM Application User with Serviceability API permissions.
+    valuemaps:
+    - uuid: '91000000000040008000000000000051'
+      name: CUCM replication state
+      mappings:
+      - value: '0'
+        newvalue: Initialization state
+      - value: '1'
+        newvalue: Replicate count incorrect
+      - value: '2'
+        newvalue: Healthy
+      - value: '3'
+        newvalue: Mismatched tables
+      - value: '4'
+        newvalue: Setup failed or dropped
+    - uuid: '91000000000040008000000000000050'
+      name: CUCM service state
+      mappings:
+      - value: '0'
+        newvalue: Not started
+      - value: '1'
+        newvalue: Started
+    - uuid: '91000000000040008000000000000028'
+      name: IF-MIB status
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+      - value: '4'
+        newvalue: unknown
+      - value: '5'
+        newvalue: dormant
+      - value: '6'
+        newvalue: notPresent
+      - value: '7'
+        newvalue: lowerLayerDown

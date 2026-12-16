@@ -1,0 +1,2395 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: a988e1a32d124a779043efb20d7b7bce
+    name: Vertiv
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: a0a5a36d3f734c8bb125bb50b32e0e5f
+    template: Vertiv APM UPS SNMP
+    name: Vertiv APM UPS SNMP
+    description: English template for Vertiv APM UPS with IS-UNITY-DP. Zabbix 7.4 XML format, target 7.4.15. Based on ups.txt; numeric OIDs resolved from official Vertiv LGPMIB revision 26. Static indexes match the supplied walk. Configure an SNMP interface and credentials on the host. Import from Data collection > Templates with Create new and Update existing enabled. All items are read-only. Battery voltage uses the vendor DC measurement OID (409 V in the source); the RFC1628 battery voltage reports a conflicting scale and is deliberately omitted. Flexible numeric strings are already scaled, so no extra decimal multiplier is applied. Readings from different tables may differ due to resolution and sequential polling. User macros provide suggested monitoring thresholds and should be reviewed. Event strings other than Inactive Event activate triggers; unavailable values are discarded. Structure and references checked locally; live device polling and server import have not been tested.
+    groups:
+    - name: Box
+    - name: Vertiv
+    items:
+    - uuid: 885b164789e24ba88980d204ae77596c
+      name: Battery runtime remaining
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.5.1.18.0
+      key: ups.battery.runtime
+      history: 30d
+      value_type: FLOAT
+      units: s
+      description: lgpPwrBatteryTimeRemaining.0
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*60;
+      tags:
+      - tag: component
+        value: battery
+    - uuid: 368c074cdb0d45d68f7f69043883e209
+      name: Battery status
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.5.1.26.0
+      key: ups.battery.status
+      history: 30d
+      description: lgpPwrBatteryCapacityStatus.0
+      valuemap:
+        name: lgpPwrBatteryCapacityStatus
+      tags:
+      - tag: component
+        value: status
+      triggers:
+      - uuid: 90f1989a107e41a180c40855cc87ed8e
+        expression: last(/Vertiv APM UPS SNMP/ups.battery.status)>=3
+        name: Battery capacity is low or depleted
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: c696e131ed9a4c37b23379f5ebcd7ec5
+      name: Battery temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3.1
+      key: ups.battery.temperature
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpEnvTemperatureMeasurementDegC.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*1;
+      tags:
+      - tag: component
+        value: battery
+      triggers:
+      - uuid: a551a49ed682485396fdab9452e00e1c
+        expression: min(/Vertiv APM UPS SNMP/ups.battery.temperature,5m)>{$UPS.BATTERY.TEMP.MAX}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Vertiv APM UPS SNMP/ups.battery.temperature)<{$UPS.BATTERY.TEMP.MAX}-2
+        name: Battery temperature is high
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 5beb0616ed644a4c930d1ff4cea902b8
+      name: Battery voltage
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.5.2.4.1.4.1
+      key: ups.battery.voltage
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpPwrDcMeasurementPointVolts.1
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var n=Number(value); if(!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid sensor value"; return n*1;
+      tags:
+      - tag: component
+        value: battery
+    - uuid: ab4375551c3647408d18da313efc5240
+      name: Active condition count
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.2.2.0
+      key: ups.conditions
+      history: 30d
+      description: lgpConditionsPresent.0
+      tags:
+      - tag: component
+        value: status
+      triggers:
+      - uuid: bd2b90a180d7407294e7cc7bd67962cf
+        expression: last(/Vertiv APM UPS SNMP/ups.conditions)>0
+        name: UPS has active conditions
+        priority: WARNING
+    - uuid: bf7c0433a11d43308b56344ee6121ac3
+      name: 'Event: System Input Power Problem'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4122
+      key: ups.event[1.2.100.4122]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4122. The input is not qualified to provide power to the system
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 376d32f448c4411aa910ac9c8c9765e7
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4122])<>"Inactive Event"
+        name: 'UPS event: System Input Power Problem'
+        priority: WARNING
+    - uuid: 7af3b1a85e924ce789ca48ba8a138fac
+      name: 'Event: Bypass Not Available'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4135
+      key: ups.event[1.2.100.4135]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4135. A problem associated with the bypass has been detected
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 40623ffdb050484fa68d86b23ffcb55b
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4135])<>"Inactive Event"
+        name: 'UPS event: Bypass Not Available'
+        priority: WARNING
+    - uuid: 121a31451a9947f793a20656439e11ab
+      name: 'Event: Bypass - Excess Auto Retransfers'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4139
+      key: ups.event[1.2.100.4139]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4139. The number of auto retransfers, from bypass to inverter, has exceeded the maximum for a specified time interval
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1a348e2776cf4df097be7cd89acbe23c
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4139])<>"Inactive Event"
+        name: 'UPS event: Bypass - Excess Auto Retransfers'
+        priority: WARNING
+    - uuid: 9f78111cc1ab4b979f74d909656894aa
+      name: 'Event: Bypass Static Switch Unavailable'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4143
+      key: ups.event[1.2.100.4143]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4143. The static bypass is unavailable to support the critical load.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 3f9916033bf145b2b194bc5e5bfdc164
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4143])<>"Inactive Event"
+        name: 'UPS event: Bypass Static Switch Unavailable'
+        priority: WARNING
+    - uuid: a3f08b54a14f4beabcec1d28d326b449
+      name: 'Event: System Input Phs Rotation Error'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4146
+      key: ups.event[1.2.100.4146]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4146. The power conductors on the input line are not wired to the UPS in the sequence preferred for the rectifier (A-B-C)
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: b263820bad7940658d1e870027ccf8ee
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4146])<>"Inactive Event"
+        name: 'UPS event: System Input Phs Rotation Error'
+        priority: WARNING
+    - uuid: 0c0199c26445425b8906195c3a4cb111
+      name: 'Event: Battery Low'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4162
+      key: ups.event[1.2.100.4162]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4162. The calculated battery time remaining has reached the low battery threshold
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: bfeab8d6d4d24edaa57cfc21a6a33e73
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4162])<>"Inactive Event"
+        name: 'UPS event: Battery Low'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: bbb269499de24cc8be3eac1bb3fb697a
+      name: 'Event: Battery Charging Error'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4164
+      key: ups.event[1.2.100.4164]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4164. The battery is not charging properly
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 836d07b3016a4674a330bb88a65c0d29
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4164])<>"Inactive Event"
+        name: 'UPS event: Battery Charging Error'
+        priority: WARNING
+    - uuid: c3ddb4607aa9400aaed56f1306024827
+      name: 'Event: Battery Capacity Low'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4166
+      key: ups.event[1.2.100.4166]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4166. Battery capacity is low
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 636ed5c11b7748cf8b7e66475d4bb4ad
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4166])<>"Inactive Event"
+        name: 'UPS event: Battery Capacity Low'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: f60fe8ec413b41518b1354e30e8f7bce
+      name: 'Event: Battery Discharging'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4168
+      key: ups.event[1.2.100.4168]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4168. The battery is discharging
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 088c6f37c8534fb28990d3b3135eef31
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4168])<>"Inactive Event"
+        name: 'UPS event: Battery Discharging'
+        priority: WARNING
+    - uuid: 301b8644345c4ba7b7fbcb5e34281886
+      name: 'Event: Battery Equalize'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4170
+      key: ups.event[1.2.100.4170]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4170. The rectifier output voltage is increased to equalize the battery voltage level.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: e958fbe01c1448ed8fc9ee72c556d9a1
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4170])<>"Inactive Event"
+        name: 'UPS event: Battery Equalize'
+        priority: INFO
+    - uuid: 4f805150f51b4c1c9096f2a175241496
+      name: 'Event: Battery Auto Test In Progress'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4172
+      key: ups.event[1.2.100.4172]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4172. Automatic battery test is in progress
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 0f4c0fcad7cf4a959cf7daa5c301cc13
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4172])<>"Inactive Event"
+        name: 'UPS event: Battery Auto Test In Progress'
+        priority: INFO
+    - uuid: 5ee8f279c8b44ebd95ed471e5f3cd9e8
+      name: 'Event: Main Battery Disconnect Open'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4173
+      key: ups.event[1.2.100.4173]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4173. Main battery disconnect is open
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: d4c6ae889f004e5ead6f4eb2c8b81cfa
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4173])<>"Inactive Event"
+        name: 'UPS event: Main Battery Disconnect Open'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 311c7a4125ba46fa9319942a6d0aea82
+      name: 'Event: Battery Charging Inhibited'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4200
+      key: ups.event[1.2.100.4200]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4200. Battery charging is inhibited due to an external inhibit signal
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: afece62b1edd4792984d82fc05b73b94
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4200])<>"Inactive Event"
+        name: 'UPS event: Battery Charging Inhibited'
+        priority: WARNING
+    - uuid: cbb6034468594988b021d83b8fc2e22c
+      name: 'Event: System Shutdown - EPO'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4213
+      key: ups.event[1.2.100.4213]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4213. System shutdown due to Emergency Power Off (EPO)
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 18ab11af227e4b0f8352d1074042a82f
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4213])<>"Inactive Event"
+        name: 'UPS event: System Shutdown - EPO'
+        priority: DISASTER
+    - uuid: 32d059370d4546f8a59601ada3ac7464
+      name: 'Event: Battery Over Temperature'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4219
+      key: ups.event[1.2.100.4219]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4219. A battery temperature sensor is reporting a value above a threshold
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 6f1224340d7b4491be8bf2ef0458bd10
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4219])<>"Inactive Event"
+        name: 'UPS event: Battery Over Temperature'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 813eff805183432f9638ef92ee9df96a
+      name: 'Event: Inverter Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4233
+      key: ups.event[1.2.100.4233]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4233. Inverter failure - inverter output is off
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 55b12a2948fe4d87ba2fa505a0e4579e
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4233])<>"Inactive Event"
+        name: 'UPS event: Inverter Failure'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: ccf96c1922cd4cfe82422c5801a01e81
+      name: 'Event: Inverter Overload Phase A'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4234
+      key: ups.event[1.2.100.4234]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4234. Inverter is operating with an overload on phase A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 76d67b817ff54e9dbe0f24689936b6f4
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4234])<>"Inactive Event"
+        name: 'UPS event: Inverter Overload Phase A'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: b81738d586f54a9a96236d0b220f5e61
+      name: 'Event: Inverter Overload Phase B'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4235
+      key: ups.event[1.2.100.4235]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4235. Inverter is operating with an overload on phase B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 57b277fce3a146a497b2bdd564c47749
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4235])<>"Inactive Event"
+        name: 'UPS event: Inverter Overload Phase B'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: a17e0dc6c6b2421bbde481c3d63e2db1
+      name: 'Event: Inverter Overload Phase C'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4236
+      key: ups.event[1.2.100.4236]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4236. Inverter is operating with an overload on phase C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 6c044b4b30314fbdadda14b78b424686
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4236])<>"Inactive Event"
+        name: 'UPS event: Inverter Overload Phase C'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 90b0a69e56334d45bb9a4517437e0925
+      name: 'Event: Inverter Shutdown - Overload'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4290
+      key: ups.event[1.2.100.4290]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4290. The inverter has shutdown due to a sustained overload
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 761840071769473189509da39dfec594
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4290])<>"Inactive Event"
+        name: 'UPS event: Inverter Shutdown - Overload'
+        priority: DISASTER
+    - uuid: a7f99c94d2a24ccabb3367b0ac5edb4c
+      name: 'Event: Rectifier Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4295
+      key: ups.event[1.2.100.4295]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4295. Rectifier failure - rectifier is off
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fd97b955bd584d308d3c78403723f985
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4295])<>"Inactive Event"
+        name: 'UPS event: Rectifier Failure'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 3c38897b8db24102956f7957ed9209f7
+      name: 'Event: UPS Output on Bypass'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4298
+      key: ups.event[1.2.100.4298]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4298. The output power is supplied by the bypass
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: e008c704cef143daa68e51c66ad39e0e
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4298])<>"Inactive Event"
+        name: 'UPS event: UPS Output on Bypass'
+        priority: WARNING
+    - uuid: 563d5d72a7ce423196e7c93b9379bef3
+      name: 'Event: Output Load on Maint. Bypass'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4299
+      key: ups.event[1.2.100.4299]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4299. The output power is supplied by the maintenance bypass
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 6201ce15417d443da8e812dc061b6240
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4299])<>"Inactive Event"
+        name: 'UPS event: Output Load on Maint. Bypass'
+        priority: WARNING
+    - uuid: f04c44810bb444679ff3d31a9b8ec8cc
+      name: 'Event: Internal Communications Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4300
+      key: ups.event[1.2.100.4300]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4300. The control has detected a communication failure of a component on the internal communication bus
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 50d68fccce824476bf3b3c0b91a6f20b
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4300])<>"Inactive Event"
+        name: 'UPS event: Internal Communications Failure'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 6b9437ba025a40409c55590c98d6c7d6
+      name: 'Event: Equipment Over Temperature'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4310
+      key: ups.event[1.2.100.4310]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4310. Equipment over temperature summary event
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f05a6ef87bda4322b6436400dcb02261
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4310])<>"Inactive Event"
+        name: 'UPS event: Equipment Over Temperature'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: be784eefdb764577b5723a730d802f45
+      name: 'Event: System Fan Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4311
+      key: ups.event[1.2.100.4311]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4311. System fan failure - one or more fans have failed
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 72f7b2a066b74e25b1ad439e4292b7b3
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4311])<>"Inactive Event"
+        name: 'UPS event: System Fan Failure'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: dba2344963554dca8bb5e6065b49631f
+      name: 'Event: Power Supply Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4314
+      key: ups.event[1.2.100.4314]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4314. Power supply failure
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f4574969bb714ba7aa2e8a32feba7c72
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4314])<>"Inactive Event"
+        name: 'UPS event: Power Supply Failure'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: e3f8ff32dc69409998d162007d79ac72
+      name: 'Event: On Generator'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4315
+      key: ups.event[1.2.100.4315]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4315. A generator is supplying the power to the system
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: fea93fc243bd42f59df2062eb9c6a5fe
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4315])<>"Inactive Event"
+        name: 'UPS event: On Generator'
+        priority: INFO
+    - uuid: c6dda4ee80184d1fbe0dfd1c58a35f2c
+      name: 'Event: System Input Current Imbalance'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4382
+      key: ups.event[1.2.100.4382]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4382. System Input Currents are Imbalanced
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 768de1bc969e4fc4b4a1d3c5f2e64112
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4382])<>"Inactive Event"
+        name: 'UPS event: System Input Current Imbalance'
+        priority: WARNING
+    - uuid: 7c3d404165084da081449f6b057d7bb5
+      name: 'Event: System Output Fault'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4389
+      key: ups.event[1.2.100.4389]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4389. A fault has been detected in the system output
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: ca9e275538ed4bcebdf2baaeda26140c
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4389])<>"Inactive Event"
+        name: 'UPS event: System Output Fault'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 87dd64b37b2a41448cfd12acf2cf571e
+      name: 'Event: Inverter Static Switch SCR Short'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4391
+      key: ups.event[1.2.100.4391]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4391. The system has detected a short across one or more inverter static switch Silicon Controlled Rectifiers (SCR)
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 701c8b4b77a2417481e99fc09caefae1
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4391])<>"Inactive Event"
+        name: 'UPS event: Inverter Static Switch SCR Short'
+        priority: WARNING
+    - uuid: 2205bc2fbcd0454bb3f88ace8b4bfa0f
+      name: 'Event: Fuse Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4440
+      key: ups.event[1.2.100.4440]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4440. A summary event indicating one or more fuse failures
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 434c439a1e39482d98c6c5d311670087
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4440])<>"Inactive Event"
+        name: 'UPS event: Fuse Failure'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: d96a7d94d5fe4446b430a88fcddc5b62
+      name: 'Event: LBS Inhibited'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4758
+      key: ups.event[1.2.100.4758]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4758. The system has detected that conditions to perform Load Bus Sync are not satisfied
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 763acf0b51504b6591995facc4cbe043
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4758])<>"Inactive Event"
+        name: 'UPS event: LBS Inhibited'
+        priority: WARNING
+    - uuid: d0aa6227396643188482fda9423b3caf
+      name: 'Event: Parallel Comm Warning'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4823
+      key: ups.event[1.2.100.4823]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4823. Parallel communication bus warning
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1c2e5697177449249060685d897ae577
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4823])<>"Inactive Event"
+        name: 'UPS event: Parallel Comm Warning'
+        priority: WARNING
+    - uuid: c2d3ef9bf0f949b1a9f9a84e206d2d84
+      name: 'Event: Loss of Redundancy'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4825
+      key: ups.event[1.2.100.4825]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4825. The multi-module collection doesn't have enough modules to satisfy the redundancy configuration.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 1108609721f0422b88d08106aecd2b1b
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4825])<>"Inactive Event"
+        name: 'UPS event: Loss of Redundancy'
+        priority: WARNING
+    - uuid: c21238b57e8740b9b0fee382509e6f71
+      name: 'Event: MMS Overload'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4831
+      key: ups.event[1.2.100.4831]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4831. Multi-module system overload
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 96a316f88ec84a448d5e2cde84e3d752
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4831])<>"Inactive Event"
+        name: 'UPS event: MMS Overload'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 633daa9fac9541a6bcc1ba4a0bb60f2f
+      name: 'Event: MMS On Battery'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.4834
+      key: ups.event[1.2.100.4834]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.4834. The multi-module system is on battery
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: d435dda9657f417793ae6902e2473c83
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.4834])<>"Inactive Event"
+        name: 'UPS event: MMS On Battery'
+        priority: WARNING
+    - uuid: 1513e93266904c1eb7e6249bb9e659b6
+      name: 'Event: Battery Not Qualified'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5149
+      key: ups.event[1.2.100.5149]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5149. The UPS battery voltage is not qualified. This event will be detected even in the absence of battery disconnect or when it is open.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 9b252417683b4308aca1c8cc6ee04807
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5149])<>"Inactive Event"
+        name: 'UPS event: Battery Not Qualified'
+        priority: WARNING
+    - uuid: 0323141832154b5185dff10f92f7628e
+      name: 'Event: Battery Terminals Reversed'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5150
+      key: ups.event[1.2.100.5150]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5150. The measured battery voltage is a negative value due to reverse battery terminal connections.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 79847119abbb40bfa702f01910aa22fb
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5150])<>"Inactive Event"
+        name: 'UPS event: Battery Terminals Reversed'
+        priority: HIGH
+        manual_close: 'YES'
+    - uuid: fc01c4c96d1d48549e50e854d5fb5095
+      name: 'Event: Battery Converter Failure'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5151
+      key: ups.event[1.2.100.5151]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5151. Battery converter failure. This is a summary event caused by one or more power sub-modules in a UPS module.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 78c97454ad964da5a49aa8d46c8ce490
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5151])<>"Inactive Event"
+        name: 'UPS event: Battery Converter Failure'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 19ce77955a58450c8186feba5adffc19
+      name: 'Event: Inverter SCR Open'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5152
+      key: ups.event[1.2.100.5152]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5152. The system has detected an open across one or more inverter static switch Silicon Controlled Rectifiers.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: d9dc555c6e2443bfbe765afbc1c60e3b
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5152])<>"Inactive Event"
+        name: 'UPS event: Inverter SCR Open'
+        priority: WARNING
+    - uuid: f308efd9e4994fda88f266049d211f04
+      name: 'Event: Load Sharing Fault'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5153
+      key: ups.event[1.2.100.5153]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5153. Difference between any phase inverter current of unit and the relevant average output current of parallel system is more than a specific percent of nominal current.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: a9ee50f2a38042eb8daa254f9a80f6e9
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5153])<>"Inactive Event"
+        name: 'UPS event: Load Sharing Fault'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: ae892d93d38a4b879c20227a38bd0f10
+      name: 'Event: DC Bus Abnormal'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5154
+      key: ups.event[1.2.100.5154]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5154. The system has detected an abnormal DC Bus Voltage.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 3ae74ef7064f43fd981eea23cc01d5c6
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5154])<>"Inactive Event"
+        name: 'UPS event: DC Bus Abnormal'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 9b6ab2be48cd4051ba0e0681c315afb9
+      name: 'Event: Mains Input Neutral Lost'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5155
+      key: ups.event[1.2.100.5155]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5155. Loss of neutral in the input source is detected.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: cf79c542db6e473abc2699197951f81b
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5155])<>"Inactive Event"
+        name: 'UPS event: Mains Input Neutral Lost'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: f169627f5b1b4e22b56b6b6144f3b6fc
+      name: 'Event: Load Impact Transfer'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5156
+      key: ups.event[1.2.100.5156]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5156. On bypass as result of load impact.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: cd938f63373548b2bf8bab520385cebf
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5156])<>"Inactive Event"
+        name: 'UPS event: Load Impact Transfer'
+        priority: WARNING
+    - uuid: e9a34d882d0143469f0b348ffb22f285
+      name: 'Event: User Operation Invalid'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5157
+      key: ups.event[1.2.100.5157]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5157. User attempted an invalid operation.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 889e21f3c3894d2dab6532b03860bb1e
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5157])<>"Inactive Event"
+        name: 'UPS event: User Operation Invalid'
+        priority: WARNING
+    - uuid: 78f372b8d9a24f2aaf5d1b9e8ca44f9b
+      name: 'Event: Power Sub Module Fault'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5158
+      key: ups.event[1.2.100.5158]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5158. One or more failures detected in power module, inverter or rectifier.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 6a6bb194c62245df84dc54f0e2a4c151
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5158])<>"Inactive Event"
+        name: 'UPS event: Power Sub Module Fault'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: 0265c76c549b47689e693c1a238fe165
+      name: 'Event: Top Outlet Fan Fault'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5770
+      key: ups.event[1.2.100.5770]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5770. Top outlet fan fault - one or more top outlet fans have failed.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 6c849aaff30c4506baca765848709d8a
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5770])<>"Inactive Event"
+        name: 'UPS event: Top Outlet Fan Fault'
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: cbf0c2f698824aefb316bcaef5b06aab
+      name: 'Event: MMS Over Capacity'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.5771
+      key: ups.event[1.2.100.5771]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.5771. The multi-module system load is larger than the apparent power limit setting.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 43ac20b4325e4ea5bad2cf13f1a9e01d
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.5771])<>"Inactive Event"
+        name: 'UPS event: MMS Over Capacity'
+        priority: WARNING
+    - uuid: a0c8d33ed7ab49a6a8a416605994593b
+      name: 'Event: Battery Charge Equalization Timeout'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.100.6065
+      key: ups.event[1.2.100.6065]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.100.6065. The battery equalizing is time out.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 243cef96e4d64d66acd12101b061162a
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.2.100.6065])<>"Inactive Event"
+        name: 'UPS event: Battery Charge Equalization Timeout'
+        priority: WARNING
+    - uuid: e97358a9d9f04f56bff4c449209de4ec
+      name: 'Event: Too Many Sensors'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.3.20.100.5423
+      key: ups.event[1.3.20.100.5423]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.3.20.100.5423. The number of sensors connected to the PDU exceeds the allowable limit
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: 22a5defc74eb48b7b7290b4e8d163dcb
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.3.20.100.5423])<>"Inactive Event"
+        name: 'UPS event: Too Many Sensors'
+        priority: WARNING
+    - uuid: 54a2faf88af842cd9793388a11f11b29
+      name: 'Event: Slots not available'
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.3.20.100.6119
+      key: ups.event[1.3.20.100.6119]
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.3.20.100.6119. The number of sensors exceeds the number of allocated slots and cannot be displayed.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); if(!s||/^(Unavailable|Unknown)$/i.test(s)) throw "Event unavailable"; return s;
+      tags:
+      - tag: component
+        value: events
+      triggers:
+      - uuid: f098f4dcc4b64ce0b68c7bf0b1e05f54
+        expression: last(/Vertiv APM UPS SNMP/ups.event[1.3.20.100.6119])<>"Inactive Event"
+        name: 'UPS event: Slots not available'
+        priority: WARNING
+    - uuid: e7503cd8506445fd85c0281aaeb2ef2c
+      name: System Input RMS A-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4096
+      key: ups.flex[1.2.1.4096]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4096. The System Input RMS Voltage between Phase A and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: c0a2bc8cb1bc48e893e10aa0e12597b9
+      name: System Input RMS A-B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4097
+      key: ups.flex[1.2.1.4097]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4097. The System Input RMS Voltage between Phase A and Phase B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 5ce629822a5e442abeb99d6d726b0f2c
+      name: System Input RMS B-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4098
+      key: ups.flex[1.2.1.4098]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4098. The System Input RMS Voltage between Phase B and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 19b67d67e049422d93ca923db2f12ac1
+      name: System Input RMS B-C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4099
+      key: ups.flex[1.2.1.4099]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4099. The System Input RMS Voltage between Phase B and Phase C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 72d5890330584afc929c46e58bd6e763
+      name: System Input RMS C-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4100
+      key: ups.flex[1.2.1.4100]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4100. The System Input RMS Voltage between Phase C and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 1ea57d3a4e94418cb721d0e0be3fbbdb
+      name: System Input RMS C-A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4101
+      key: ups.flex[1.2.1.4101]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4101. The System Input RMS Voltage between Phase C and Phase A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 06af0f78c8204439af8035f12ae4d0b9
+      name: System Input Frequency
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4105
+      key: ups.flex[1.2.1.4105]
+      history: 30d
+      value_type: FLOAT
+      units: Hz
+      description: lgpFlexibleEntryValue.1.2.1.4105. The system input frequency
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: fc3b8334dff649e79143f14e2ee1ca6c
+      name: System Input RMS Current Phase A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4113
+      key: ups.flex[1.2.1.4113]
+      history: 30d
+      value_type: FLOAT
+      units: A
+      description: lgpFlexibleEntryValue.1.2.1.4113. The system input RMS current for Phase A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 82af3b145f354101ae9510a99585a69b
+      name: System Input RMS Current Phase B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4114
+      key: ups.flex[1.2.1.4114]
+      history: 30d
+      value_type: FLOAT
+      units: A
+      description: lgpFlexibleEntryValue.1.2.1.4114. The system input RMS current for Phase B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 08ef1017938740229e6760634199f393
+      name: System Input RMS Current Phase C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4115
+      key: ups.flex[1.2.1.4115]
+      history: 30d
+      value_type: FLOAT
+      units: A
+      description: lgpFlexibleEntryValue.1.2.1.4115. The system input RMS current for Phase C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 80600f928d934b58aec887d8e55fb0de
+      name: System Input Power Factor Phs A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4116
+      key: ups.flex[1.2.1.4116]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.4116. The system input power factor for Phase A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 89ab0040eb4b486ea83fed708ac31451
+      name: System Input Power Factor Phs B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4117
+      key: ups.flex[1.2.1.4117]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.4117. The system input power factor for Phase B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: a1b3e9aba64a446c8e4cafc3570773e6
+      name: System Input Power Factor Phs C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4118
+      key: ups.flex[1.2.1.4118]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.4118. The system input power factor for Phase C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: c9e271f1550e47818adf4ace63dcaf94
+      name: Bypass Input Voltage RMS A-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4128
+      key: ups.flex[1.2.1.4128]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4128. The bypass input RMS voltage between phase A and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 5b2c02eda1bb40a2bf697eed90949bc5
+      name: Bypass Input Voltage RMS B-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4129
+      key: ups.flex[1.2.1.4129]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4129. The bypass input RMS voltage between phase B and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 155dd445183c4f2fa0006249d4e1ff4b
+      name: Bypass Input Voltage RMS C-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4130
+      key: ups.flex[1.2.1.4130]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4130. The bypass input RMS voltage between phase C and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 470fade998054e88ae444da4759cbf08
+      name: Bypass Input Frequency
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4131
+      key: ups.flex[1.2.1.4131]
+      history: 30d
+      value_type: FLOAT
+      units: Hz
+      description: lgpFlexibleEntryValue.1.2.1.4131. The bypass input frequency
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 761c807b3f804a1a99cd2a39cbc79a61
+      name: DC Bus Current
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4149
+      key: ups.flex[1.2.1.4149]
+      history: 30d
+      value_type: FLOAT
+      units: A
+      description: lgpFlexibleEntryValue.1.2.1.4149. The current at the battery input terminals. In charging mode, the current will be a positive value. In discharging mode, the current will be a negative value
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 88db8a37ff564e249ae3dd9fd82de2a6
+      name: System Output Voltage RMS A-B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4201
+      key: ups.flex[1.2.1.4201]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4201. The system output RMS voltage between phases A and B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 05961a283b1b465199cdc498d1c7e249
+      name: System Output Voltage RMS B-C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4202
+      key: ups.flex[1.2.1.4202]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4202. The system output RMS voltage between phases B and C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 8ce747ac7b8649aab26fe9554acbde65
+      name: System Output Voltage RMS C-A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4203
+      key: ups.flex[1.2.1.4203]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4203. The system output RMS voltage between phases C and A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 4d20b05c00e8428b9a0ad2a87d707fa5
+      name: System Output RMS Current Phs A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4204
+      key: ups.flex[1.2.1.4204]
+      history: 30d
+      value_type: FLOAT
+      units: A
+      description: lgpFlexibleEntryValue.1.2.1.4204. The system output RMS current for Phase A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 9f7afa729a534df8b47acb61060991e9
+      name: System Output RMS Current Phs B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4205
+      key: ups.flex[1.2.1.4205]
+      history: 30d
+      value_type: FLOAT
+      units: A
+      description: lgpFlexibleEntryValue.1.2.1.4205. The system output RMS current for Phase B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 4bac0af502d0449b9c51ae80ddbd6cc7
+      name: System Output RMS Current Phs C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4206
+      key: ups.flex[1.2.1.4206]
+      history: 30d
+      value_type: FLOAT
+      units: A
+      description: lgpFlexibleEntryValue.1.2.1.4206. The system output RMS current for Phase C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 1ec922122ead4457932e2eea25dcb2dc
+      name: System Output Frequency
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4207
+      key: ups.flex[1.2.1.4207]
+      history: 30d
+      value_type: FLOAT
+      units: Hz
+      description: lgpFlexibleEntryValue.1.2.1.4207. The system output frequency
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 7fd2a70351274b14879a063bfa85c536
+      name: System Output Power
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4208
+      key: ups.flex[1.2.1.4208]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.4208. The sum total power of all system output phases
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 5f0deaeb49e2459c93cdf133c64dda9e
+      name: System Output Apparent Power
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4209
+      key: ups.flex[1.2.1.4209]
+      history: 30d
+      value_type: FLOAT
+      units: '!kVA'
+      description: lgpFlexibleEntryValue.1.2.1.4209. The sum total apparent power of all system output phases
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 355e060624444bdc83ffbc4b62ae58be
+      name: System Output Power Factor Phs A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4210
+      key: ups.flex[1.2.1.4210]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.4210. The system output power factor of phase A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 75bbe233983442248679740515b8ca2b
+      name: System Output Power Factor Phs B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4211
+      key: ups.flex[1.2.1.4211]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.4211. The system output power factor of phase B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: a1b74106afcd4433a6bbbe82b83064e3
+      name: System Output Power Factor Phs C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4212
+      key: ups.flex[1.2.1.4212]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.4212. The system output power factor of phase C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: a59a7d948c694778b81027697524c548
+      name: System Output Pct Power Phase A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4223
+      key: ups.flex[1.2.1.4223]
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpFlexibleEntryValue.1.2.1.4223. The system output power on phase A as a percentage of the rated capacity
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+      triggers:
+      - uuid: bba7c78498d04a98af0be2a97946a41d
+        expression: min(/Vertiv APM UPS SNMP/ups.flex[1.2.1.4223],5m)>{$UPS.LOAD.MAX}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Vertiv APM UPS SNMP/ups.flex[1.2.1.4223])<{$UPS.LOAD.MAX}-5
+        name: High output load on phase A
+        priority: WARNING
+    - uuid: bc3b4583baef49e9a926af1e31d3134e
+      name: System Output Pct Power Phase B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4224
+      key: ups.flex[1.2.1.4224]
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpFlexibleEntryValue.1.2.1.4224. The system output power on phase B as a percentage of the rated capacity
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+      triggers:
+      - uuid: b601fa7e2f2b4d92a84d5c3d62e05fa6
+        expression: min(/Vertiv APM UPS SNMP/ups.flex[1.2.1.4224],5m)>{$UPS.LOAD.MAX}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Vertiv APM UPS SNMP/ups.flex[1.2.1.4224])<{$UPS.LOAD.MAX}-5
+        name: High output load on phase B
+        priority: WARNING
+    - uuid: 6e7504f6fed8418f9bcf8945c03fbd20
+      name: System Output Pct Power Phase C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4225
+      key: ups.flex[1.2.1.4225]
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      description: lgpFlexibleEntryValue.1.2.1.4225. The system output power on phase C as a percentage of the rated capacity
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+      triggers:
+      - uuid: 0822c656ed634854a0377c00c52689f1
+        expression: min(/Vertiv APM UPS SNMP/ups.flex[1.2.1.4225],5m)>{$UPS.LOAD.MAX}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Vertiv APM UPS SNMP/ups.flex[1.2.1.4225])<{$UPS.LOAD.MAX}-5
+        name: High output load on phase C
+        priority: WARNING
+    - uuid: 9a65c1dd20044716a396fec838610ac4
+      name: System Model Number
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4240
+      key: ups.flex[1.2.1.4240]
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.4240. System model identifier
+      tags:
+      - tag: component
+        value: status
+    - uuid: d13d44a90b234163ad4987f80a7f5db0
+      name: Inlet Air Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4291
+      key: ups.flex[1.2.1.4291]
+      history: 30d
+      value_type: FLOAT
+      units: °C
+      description: lgpFlexibleEntryValue.1.2.1.4291. The temperature of the inlet air
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: a22b8a67613a48b9a808a78211688494
+      name: System Date and Time
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4293
+      key: ups.flex[1.2.1.4293]
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.4293. The system date and time
+      tags:
+      - tag: component
+        value: status
+    - uuid: 3c50f21d04d240bb915ae171b5a918f3
+      name: System Output Voltage RMS A-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4385
+      key: ups.flex[1.2.1.4385]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4385. The system output RMS voltage between phases A and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 5f4751aecbb64836bbffe579f79db66d
+      name: System Output Voltage RMS B-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4386
+      key: ups.flex[1.2.1.4386]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4386. The system output RMS voltage between phases B and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 68584386089c4a97afc11e8ae89806d0
+      name: System Output Voltage RMS C-N
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4387
+      key: ups.flex[1.2.1.4387]
+      history: 30d
+      value_type: FLOAT
+      units: V
+      description: lgpFlexibleEntryValue.1.2.1.4387. The system output RMS voltage between phases C and Neutral
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 5fadc18b4677499d91e3da9e7b0b75c2
+      name: MMS Output Power
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4811
+      key: ups.flex[1.2.1.4811]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.4811. The sum total power of all system output modules
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: b92b6823797e4deeadfe4e32b76f90f6
+      name: MMS Output Apparent Power
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.4812
+      key: ups.flex[1.2.1.4812]
+      history: 30d
+      value_type: FLOAT
+      units: '!kVA'
+      description: lgpFlexibleEntryValue.1.2.1.4812. The sum total apparent power of all system output modules
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: c05069e5248b47c7a1b3cd3b8bdd3296
+      name: Output Current Crest Factor Phs A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5159
+      key: ups.flex[1.2.1.5159]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.5159. Output current crest factor of Phase A.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 21328a208e924c56ac2fdc79b2b3ffff
+      name: Output Current Crest Factor Phs B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5160
+      key: ups.flex[1.2.1.5160]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.5160. Output current crest factor of Phase B.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 235c9f75ddba41a196454d4417d16961
+      name: Output Current Crest Factor Phs C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5161
+      key: ups.flex[1.2.1.5161]
+      history: 30d
+      value_type: FLOAT
+      description: lgpFlexibleEntryValue.1.2.1.5161. Output current crest factor of Phase C.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 0957d46ac81e486aa67b2b986a822e43
+      name: ECO Mode Operation State
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5454
+      key: ups.flex[1.2.1.5454]
+      delay: 5m
+      history: 30d
+      value_type: CHAR
+      description: lgpFlexibleEntryValue.1.2.1.5454. This setting is used to enable or disable ECO Mode.
+      tags:
+      - tag: component
+        value: status
+    - uuid: f6362d7bdf634c93ab46c7a442741758
+      name: System Output Power Phase A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5859
+      key: ups.flex[1.2.1.5859]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.5859. The system output power on phase A.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 17ff17137cf444709242b7273fd895c3
+      name: System Output Power Phase B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5860
+      key: ups.flex[1.2.1.5860]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.5860. The system output power on phase B.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 0c368d830a334924a2c9e054355e66ba
+      name: System Output Power Phase C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.5959
+      key: ups.flex[1.2.1.5959]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.5959. The system output power on phase C.
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: e38b81522d75487c8014634c5cc2f72e
+      name: System Input Power Phase A
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.6318
+      key: ups.flex[1.2.1.6318]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.6318. The system input power on phase A
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: f697850afc164953b018668911eb54f8
+      name: System Input Power Phase B
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.6319
+      key: ups.flex[1.2.1.6319]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.6319. The system input power on phase B
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 72aef7f9f81549fe8a0fe015bda8be27
+      name: System Input Power Phase C
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.6320
+      key: ups.flex[1.2.1.6320]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.6320. The system input power on phase C
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: 0ad50eeff9614d91ab26aa5cab5c4534
+      name: UPS input real power
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.9.20.1.20.1.2.1.6322
+      key: ups.flex[1.2.1.6322]
+      history: 30d
+      value_type: FLOAT
+      units: '!kW'
+      description: lgpFlexibleEntryValue.1.2.1.6322. The magnitude of the present input true power (calculated on the 3 phases).
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var s=value.replace(/^\s+|\s+$/g, ""); var n=Number(s); if(!s||!isFinite(n)||n===2147483647||n===4294967295||n===-32768) throw "Invalid measurement"; return n;
+      tags:
+      - tag: component
+        value: measurements
+    - uuid: f3e5bbc341ae48f39f330ea2f81ef041
+      name: Inverter state
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.5.3.39.0
+      key: ups.inverter
+      history: 30d
+      description: lgpPwrStateInverterState.0
+      valuemap:
+        name: lgpPwrStateInverterState
+      tags:
+      - tag: component
+        value: status
+    - uuid: 2702387720e94fd89bff7571497bcd56
+      name: SNMP firmware version
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.3.0
+      key: ups.lgpAgentIdentFirmwareVersion
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentFirmwareVersion.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 7c1b26737ef248b082dfdfd4c4337c29
+      name: Manufacturer
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.1.0
+      key: ups.lgpAgentIdentManufacturer
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentManufacturer.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 2d024d56d027409ea905a64aad64deec
+      name: SNMP card model
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.2.0
+      key: ups.lgpAgentIdentModel
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentModel.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 90c5c20bf0ae49469d65cf0591e9e345
+      name: SNMP card serial number
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.2.1.4.0
+      key: ups.lgpAgentIdentSerialNumber
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+      description: lgpAgentIdentSerialNumber.0
+      tags:
+      - tag: component
+        value: inventory
+    - uuid: 37e1f2f0cc1044e6a8121528d5e0f07e
+      name: Maintenance bypass breaker
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.5.3.50.0
+      key: ups.maintenance.bypass
+      history: 30d
+      description: lgpPwrStateMaintBypassBrkrState.0
+      valuemap:
+        name: lgpPwrStateMaintBypassBrkrState
+      tags:
+      - tag: component
+        value: status
+    - uuid: 1cf8109245c448489ab405f2037c60c5
+      name: Output source
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.5.3.55.0
+      key: ups.source
+      history: 30d
+      description: lgpPwrStateUpsOutputSource.0
+      valuemap:
+        name: lgpPwrStateUpsOutputSource
+      tags:
+      - tag: component
+        value: status
+      triggers:
+      - uuid: 95ed70e80b2843539649677c364d2506
+        expression: last(/Vertiv APM UPS SNMP/ups.source)=2
+        name: UPS has no output
+        priority: DISASTER
+      - uuid: 8fc43ed670764a6ba5f43750a7f8ad58
+        expression: last(/Vertiv APM UPS SNMP/ups.source)=5
+        name: UPS is running on battery
+        priority: DISASTER
+        manual_close: 'YES'
+      - uuid: 0fd0c65eecf54442af40997fc3e5d6be
+        expression: last(/Vertiv APM UPS SNMP/ups.source)=4
+        name: UPS output is on bypass
+        priority: WARNING
+    - uuid: e99cd6fdf88147c5a959449e184bae1f
+      name: System status
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.476.1.42.3.7.2.2.0
+      key: ups.status
+      history: 30d
+      description: lgpSysState.0
+      valuemap:
+        name: lgpSysState
+      tags:
+      - tag: component
+        value: status
+      triggers:
+      - uuid: 0bf0d5f07c674084b48c1a0b5f478d0e
+        expression: last(/Vertiv APM UPS SNMP/ups.status)>=4
+        name: UPS system is in alarm or abnormal state
+        priority: DISASTER
+        manual_close: 'YES'
+    - uuid: b9a00ab731144186b29626beadb45988
+      name: SNMP agent uptime
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.2.1.1.3.0
+      key: ups.uptime
+      history: 30d
+      value_type: FLOAT
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      triggers:
+      - uuid: d57edf4e62214515aac54d0d8e14cdbf
+        expression: nodata(/Vertiv APM UPS SNMP/ups.uptime,5m)=1
+        name: No SNMP data received for 5 minutes
+        priority: DISASTER
+        manual_close: 'YES'
+    macros:
+    - macro: '{$UPS.BATTERY.TEMP.MAX}'
+      value: '40'
+      description: Suggested battery temperature threshold in degrees Celsius.
+    - macro: '{$UPS.LOAD.MAX}'
+      value: '80'
+      description: Suggested warning threshold for each phase load in percent.
+    - macro: '{$UPS.RUNTIME.MIN}'
+      value: '600'
+      description: Low runtime threshold in seconds; checked while on battery.
+    valuemaps:
+    - uuid: de1a9fed2eb54178b23b2dcfef018dd3
+      name: lgpPwrBatteryCapacityStatus
+      mappings:
+      - value: '1'
+        newvalue: unknown
+      - value: '2'
+        newvalue: batteryNormal
+      - value: '3'
+        newvalue: batteryLow
+      - value: '4'
+        newvalue: batteryDepleted
+    - uuid: 756cbe4ee20a43fb8161d083b9ecc70d
+      name: lgpPwrStateInverterState
+      mappings:
+      - value: '1'
+        newvalue: 'on'
+      - value: '2'
+        newvalue: 'off'
+    - uuid: ea1d5180568648448422dc4cc395144b
+      name: lgpPwrStateMaintBypassBrkrState
+      mappings:
+      - value: '1'
+        newvalue: open
+      - value: '2'
+        newvalue: closed
+      - value: '3'
+        newvalue: notInstalled
+    - uuid: 68aec3827cbd4f37a07fff0bc8bbcd94
+      name: lgpPwrStateUpsOutputSource
+      mappings:
+      - value: '1'
+        newvalue: other
+      - value: '2'
+        newvalue: none
+      - value: '3'
+        newvalue: normal
+      - value: '4'
+        newvalue: bypass
+      - value: '5'
+        newvalue: battery
+      - value: '6'
+        newvalue: booster
+      - value: '7'
+        newvalue: reducer
+    - uuid: 1806088c73ef4c28b87f7fb855d4ddd1
+      name: lgpSysState
+      mappings:
+      - value: '1'
+        newvalue: normalOperation
+      - value: '2'
+        newvalue: startUp
+      - value: '3'
+        newvalue: normalWithWarning
+      - value: '4'
+        newvalue: normalWithAlarm
+      - value: '5'
+        newvalue: abnormalOperation
+  triggers:
+  - uuid: eb0961a384324aae9e29d4047a05b7fe
+    expression: last(/Vertiv APM UPS SNMP/ups.battery.runtime)<{$UPS.RUNTIME.MIN} and last(/Vertiv APM UPS SNMP/ups.source)=5
+    name: Battery runtime is below the configured threshold
+    priority: HIGH
+    manual_close: 'YES'
+  graphs:
+  - uuid: caf6f47b081e46fab32b5eb85de420b4
+    name: 'Vertiv APM: Battery runtime'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.battery.runtime
+  - uuid: a0ee69ca1dd941c39329f5ece615c39a
+    name: 'Vertiv APM: Battery temperature'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.battery.temperature
+  - uuid: 5e772f4285404589be3dc2294eda72e5
+    name: 'Vertiv APM: Battery voltage'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.battery.voltage
+  - uuid: 9ddad39c6cab4cbcb2ef6609886cc1e2
+    name: 'Vertiv APM: Bypass phase voltages'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4128]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4129]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4130]
+  - uuid: 5b2902ec0e594b6dabce78e4947d84da
+    name: 'Vertiv APM: Frequencies'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4105]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4131]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4207]
+  - uuid: 6453add257b74fda9c7b41259863cb40
+    name: 'Vertiv APM: Input phase currents'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4113]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4114]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4115]
+  - uuid: 64e9b7bd6df94404b05a728cb2f0cc2b
+    name: 'Vertiv APM: Input phase voltages'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4096]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4098]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4100]
+  - uuid: df307b2021a947a294e9ee7544d78b79
+    name: 'Vertiv APM: Output phase currents'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4204]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4205]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4206]
+  - uuid: 5acf6f939e5542ec894cb3bc4688ae3b
+    name: 'Vertiv APM: Output phase load'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4223]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4224]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4225]
+  - uuid: 704388421a6843bf94346ef27d0f067c
+    name: 'Vertiv APM: Output phase voltages'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4385]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4386]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.4387]
+  - uuid: 3dae295cc7fe44aa8396da8a43c139ed
+    name: 'Vertiv APM: Output real power by phase'
+    width: '1000'
+    height: '300'
+    graph_items:
+    - color: 199C0D
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.5859]
+    - sortorder: '1'
+      color: F63100
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.5860]
+    - sortorder: '2'
+      color: 2774A4
+      item:
+        host: Vertiv APM UPS SNMP
+        key: ups.flex[1.2.1.5959]

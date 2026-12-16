@@ -1,0 +1,150 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  - uuid: e2b3319991da48a4ac8403addc8c8184
+    name: Cisco CUCM
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 7417d44f41ae4468a99a952a5bfd7eae
+    template: Cisco AXL MGCP monitoring
+    name: Cisco AXL MGCP monitoring
+    description: CUCM SOAP monitoring. Define API username and secret password at host level; test the XML response before enabling service alerts.
+    groups:
+    - name: Box
+    - name: Cisco
+    - name: Cisco CUCM
+    items:
+    - uuid: e672f1af060e45e891d72e9ec58e76ad
+      name: Port S0_SU1_DS1-0
+      type: DEPENDENT
+      key: apiaxlS0_SU1_DS1-0
+      history: 1w
+      trends: 90d
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"S0_SU1_DS1-0") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - var v=value.trim(); if (!/^\d+$/.test(v)) throw "MGCP counter missing"; return v;
+      master_item:
+        key: mgcpxml
+      tags:
+      - tag: Application
+        value: CUCM MGCP Resouce monitoring
+    - uuid: 7d9e634c6aa24aa192b41973f7a99034
+      name: Port S0_SU1_DS1-1
+      type: DEPENDENT
+      key: apiaxlS0_SU1_DS1-1
+      history: 1w
+      trends: 90d
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"S0_SU1_DS1-1") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - var v=value.trim(); if (!/^\d+$/.test(v)) throw "MGCP counter missing"; return v;
+      master_item:
+        key: mgcpxml
+      tags:
+      - tag: Application
+        value: CUCM MGCP Resouce monitoring
+    - uuid: 2a376454106a4672a257093e1597d324
+      name: Port S0_SU1_DS1-2
+      type: DEPENDENT
+      key: apiaxlS0_SU1_DS1-2
+      history: 1w
+      trends: 90d
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"S0_SU1_DS1-2") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - var v=value.trim(); if (!/^\d+$/.test(v)) throw "MGCP counter missing"; return v;
+      master_item:
+        key: mgcpxml
+      tags:
+      - tag: Application
+        value: CUCM MGCP Resouce monitoring
+    - uuid: 1a1f995df182428fb2f840039e985ccf
+      name: Port S0_SU1_DS1-3
+      type: DEPENDENT
+      key: apiaxlS0_SU1_DS1-3
+      history: 1w
+      trends: 90d
+      preprocessing:
+      - type: XMLPATH
+        parameters:
+        - (//*[local-name()="item"][contains(string(*[local-name()="Name"]),"S0_SU1_DS1-3") and contains(string(*[local-name()="Name"]),"CallsActive")]/*[local-name()="Value"]/text())[1]
+      - type: JAVASCRIPT
+        parameters:
+        - var v=value.trim(); if (!/^\d+$/.test(v)) throw "MGCP counter missing"; return v;
+      master_item:
+        key: mgcpxml
+      tags:
+      - tag: Application
+        value: CUCM MGCP Resouce monitoring
+    - uuid: 27412ce8875f46af8a303ac7f85bde23
+      name: Cisco MGCP PRI Device XML
+      type: HTTP_AGENT
+      key: mgcpxml
+      delay: 30s
+      history: 1d
+      value_type: TEXT
+      authtype: BASIC
+      username: '{$ZABBIX_APIUSER_UC}'
+      password: '{$ZABBIX_APIPASS_UC}'
+      url: https://{HOST.IP}:8443/perfmonservice/services/PerfmonPort
+      post_type: XML
+      posts: "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:soap=\"http://schemas.cisco.com/ast/soap\" >\n   <soapenv:Header/>\n   <soapenv:Body>\n      <soap:perfmonCollectCounterData>\n      \t<host>{HOST.DNS}</host>\n         <Object>Cisco MGCP PRI Device</Object>\n      </soap:perfmonCollectCounterData>\n   </soapenv:Body>\n </soapenv:Envelope>\n"
+      headers:
+      - name: SOAPAction
+        value: '"http://schemas.cisco.com/ast/soap/action/#PerfmonPort#perfmonCollectCounterData"'
+      - name: Content-Type
+        value: text/xml; charset=utf-8
+      request_method: POST
+      tags:
+      - tag: Application
+        value: CUCM MGCP Resouce monitoring
+    macros:
+    - macro: '{$SNMP_COMMUNITY}'
+      value: ''
+  graphs:
+  - uuid: 95fbece31d894c4d86e90dedf7b4c4c9
+    name: E1 usage
+    graph_items:
+    - color: 199C0D
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL MGCP monitoring
+        key: apiaxlS0_SU1_DS1-0
+    - sortorder: '1'
+      color: F63100
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL MGCP monitoring
+        key: apiaxlS0_SU1_DS1-1
+    - sortorder: '2'
+      color: 2774A4
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL MGCP monitoring
+        key: apiaxlS0_SU1_DS1-2
+    - sortorder: '3'
+      color: F7941D
+      calc_fnc: MAX
+      item:
+        host: Cisco AXL MGCP monitoring
+        key: apiaxlS0_SU1_DS1-3

@@ -1,0 +1,556 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: 09ceb63ea24c47fbb8f689b3717e3edc
+    name: Cisco
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 3f030d9b1c9843128699156a34cae044
+    template: Meraki SFP by API
+    name: Meraki SFP by API
+    description: 'Meraki SFP monitoring. Designed for Zabbix 7.4 (requested: 7.4.15).
+
+      Kurulum: Data collection > Templates > Import. Host olusturup bu sablonu baglayin. Host macro {$MERAKI.API.KEY} degerine API anahtarini Secret text olarak girin. Organization ID varsayilan 1744479. Agent interface gerekmez. Server/proxy api.meraki.com:443 adresine erisebilmelidir.
+
+      Bildirim: Alerts > Actions > Trigger actions altinda Event tag component equals meraki-sfp kosuluyla mevcut media type ve kullanici/grup icin problem ve recovery operation ekleyin. Bu template alici, media type veya action olusturmaz.
+
+      5 dakikada sorgu, son 1 saat icinden en yeni endTs, en fazla 20 API sayfasi. Median degerler uzerinden modulun warning/error esikleri kullanilir. Eksik deger sifir yapilmaz. Durum -1=eksik/bilinmiyor, 0=normal, 1=uyari, 2=kritik.
+
+      Olcum eskirse optik trigger kendiliginden duzelmez; guncel normal olcum bekler. Eslik eden stale trigger veri kaybini bildirir. Link-down, STP veya DOM desteklemeyen/ilk kez veri dondurmeyen portlari bu template izleyemez; bunlar icin mevcut SNMP/port izleme kullanilmalidir. Baslangicta gercek API verisiyle kesif sayisini ve esikleri kontrol edin.
+
+      Test: master item Execute now; Latest data API success=1, reporting port count>0; discovery Execute now ve sonraki master sorgusunu bekleyin. Bildirim kanalini Media type Test ile dogrulayin. Bu dosya canli Zabbix''e aktarilarak veya kullanicinin API anahtariyla test edilmemistir.
+
+      '
+    groups:
+    - name: Box
+    - name: Cisco
+    items:
+    - uuid: d78ad1fd59f1404ab2130aa6922b1168
+      name: 'Meraki SFP: API error'
+      type: DEPENDENT
+      key: meraki.sfp.api.error
+      history: 30d
+      value_type: CHAR
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.error
+      master_item:
+        key: meraki.sfp.get
+      tags:
+      - tag: component
+        value: meraki-sfp
+    - uuid: 5a7a7bd687574127817886389efcc214
+      name: 'Meraki SFP: API success'
+      type: DEPENDENT
+      key: meraki.sfp.api.ok
+      history: 30d
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ok
+      master_item:
+        key: meraki.sfp.get
+      tags:
+      - tag: component
+        value: meraki-sfp
+      triggers:
+      - uuid: 15dc724c906f432e89094d36bd373c55
+        expression: last(/Meraki SFP by API/meraki.sfp.api.ok)=0
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'Meraki SFP: API collection failed'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: 4df33c011f3b4cd1860a4a17c0b1eda6
+        expression: nodata(/Meraki SFP by API/meraki.sfp.api.ok,{$MERAKI.API.NODATA})=1
+        name: 'Meraki SFP: collector has no data'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+    - uuid: f666e9970e48481f84b544dc6e3a76ec
+      name: 'Meraki SFP: reporting port count'
+      type: DEPENDENT
+      key: meraki.sfp.count
+      history: 30d
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; return d.count;
+      master_item:
+        key: meraki.sfp.get
+      tags:
+      - tag: component
+        value: meraki-sfp
+    - uuid: 0e6383a0bb374396a080c293120d9bc3
+      name: 'Meraki SFP: collect API data'
+      type: SCRIPT
+      key: meraki.sfp.get
+      delay: 5m
+      history: 1d
+      value_type: TEXT
+      params: "var p = JSON.parse(value), base = 'https://api.meraki.com';\nfunction num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }\nfunction severity(v, t) {\n    if (v === null || !t) return -1;\n    function outside(b) { return b && ((num(b.lower) !== null && v <= b.lower) || (num(b.upper) !== null && v >= b.upper)); }\n    if (outside(t.error)) return 2;\n    if (outside(t.warning)) return 1;\n    if (!t.error || !t.warning || num(t.error.lower) === null || num(t.error.upper) === null || num(t.warning.lower) === null || num(t.warning.upper) === null) return -1;\n    return 0;\n}\ntry {\n    if (!p.api_key || !/^\\d+$/.test(p.org_id)) throw 'CONFIG';\n    var url = base + '/api/v1/organizations/' + p.org_id + '/switch/ports/transceivers/readings/history/bySwitch?timespan=3600&perPage=100';\n    var req = new HttpRequest(), items = [], thresholds = {}, visited = {}, pages = 0;\n    req.addHeader('X-Cisco-Meraki-API-Key: ' + p.api_key);\n    req.addHeader('Accept: application/json');\n    while (url) {\n        if (++pages > 20 || visited[url]) throw 'PAGINATION';\n        visited[url] = true;\n        // Do not forward the credential to another origin through pagination.\n        if (url.indexOf(base + '/api/v1/') !== 0) throw 'UNTRUSTED_PAGE';\n        var body = req.get(url), code = req.getStatus();\n        if (code !== 200) throw 'HTTP_' + code;\n        var d;\n        try { d = JSON.parse(body); } catch (_) { throw 'JSON'; }\n        if (!d || !Array.isArray(d.items)) throw 'SCHEMA';\n        items = items.concat(d.items);\n        ((d.meta || {}).thresholds || []).forEach(function(t) { thresholds[t.thresholdSetId] = t; });\n        var headers = req.getHeaders(), link = '';\n        Object.keys(headers).forEach(function(k) { if (k.toLowerCase() === 'link') link = String(headers[k]); });\n        var next = link.match(/<([^>]+)>\\s*;\\s*rel\\s*=\\s*\"?next\"?/i);\n        var remaining = d.meta && d.meta.counts && d.meta.counts.items && Number(d.meta.counts.items.remaining);\n        if (remaining > 0 && !next) throw 'MISSING_NEXT_PAGE';\n        url = next ? next[1] : '';\n        if (url && url.charAt(0) === '/') url = base + url;\n    }\n    var ports = {}, seen = {};\n    items.forEach(function(sw) {\n        if (!/^[A-Za-z0-9-]+$/.test(sw.serial)) throw 'SERIAL_SCHEMA';\n        (sw.ports || []).forEach(function(port) {\n            var portId = String(port.portId);\n            if (!/^[A-Za-z0-9_/.:-]+$/.test(portId)) throw 'PORT_SCHEMA';\n            var id = sw.serial + ':' + portId;\n            (port.readings || []).forEach(function(r) {\n                var ts = Date.parse(r.endTs);\n                if (!isFinite(ts) || (seen[id] !== undefined && seen[id] >= ts)) return;\n                seen[id] = ts;\n                var m = r.byMetric || {}, power = m.power || {}, temperature = m.temperature || {};\n                var tx = num((power.transmit || {}).median), rx = num((power.receive || {}).median), temp = num((temperature.celsius || {}).median);\n                var t = thresholds[r.thresholdSetId] || {};\n                ports[id] = {\n                    '{#ID}': id, '{#SERIAL}': sw.serial, '{#PORT}': portId,\n                    '{#SFP}': r.sfpProductId || 'Unknown',\n                    tx: tx, rx: rx, temp: temp, timestamp: Math.floor(ts / 1000),\n                    tx_state: severity(tx, (t.power || {}).transmit),\n                    rx_state: severity(rx, (t.power || {}).receive),\n                    temp_state: severity(temp, (t.temperature || {}).celsius),\n                    thresholds: t\n                };\n            });\n        });\n    });\n    var rows = Object.keys(ports).sort().map(function(k) { return ports[k]; });\n    return JSON.stringify({ok:1, error:'', count:rows.length, ports:rows});\n} catch (e) {\n    // Never put request bodies, headers, credentials or raw exceptions in history.\n    var safe = String(e);\n    if (!/^(CONFIG|PAGINATION|UNTRUSTED_PAGE|HTTP_\\d+|JSON|SCHEMA|MISSING_NEXT_PAGE|SERIAL_SCHEMA|PORT_SCHEMA)$/.test(safe)) safe = 'REQUEST_FAILED';\n\
+        \    return JSON.stringify({ok:0, error:safe, count:0, ports:[]});\n}\n"
+      description: Queries DOM API, follows up to 20 pages, selects newest endTs, maps thresholdSetId. HTTP 429 is reported; next scheduled poll retries. Requires outbound HTTPS and access to this Meraki beta endpoint.
+      timeout: 60s
+      parameters:
+      - name: api_key
+        value: '{$MERAKI.API.KEY}'
+      - name: org_id
+        value: '{$MERAKI.ORG.ID}'
+      tags:
+      - tag: component
+        value: meraki-sfp
+    discovery_rules:
+    - uuid: 7a0b062f24304693836262e61906fde1
+      name: Meraki SFP port discovery
+      type: DEPENDENT
+      key: meraki.sfp.discovery
+      enabled_lifetime_type: DISABLE_AFTER
+      enabled_lifetime: 1d
+      item_prototypes:
+      - uuid: 9054ce65bdd842269665c16b714c9058
+        name: '{#SWNAME} port {#PORT}: RX'
+        type: DEPENDENT
+        key: meraki.sfp.rx[{#ID}]
+        history: 30d
+        value_type: FLOAT
+        units: dBm
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.rx; if(v===null || typeof v==='undefined') throw 'No measurement'; return v;}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      - uuid: 530f969980684d0ea70d70440ce482f1
+        name: '{#SWNAME} port {#PORT}: RX state'
+        type: DEPENDENT
+        key: meraki.sfp.rx_state[{#ID}]
+        history: 30d
+        value_type: FLOAT
+        valuemap:
+          name: Meraki SFP status
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.rx_state; if(v===null || typeof v==='undefined') throw 'No measurement'; return v;}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      - uuid: 56f978195ee94ac5906c6257623db298
+        name: '{#SWNAME} port {#PORT}: Switch'
+        type: DEPENDENT
+        key: meraki.sfp.switch[{#ID}]
+        history: 30d
+        value_type: CHAR
+        valuemap:
+          name: sw name
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - "var data = JSON.parse(value);\nif (data.ok !== 1) throw 'API failed';\nfor (var i = 0; i < data.ports.length; i++) {\n    var port = data.ports[i];\n    if (port['{' + '#ID}'] === '{#ID}')\n        return port['{' + '#SERIAL}'];\n}\nthrow 'Port missing';\n"
+        master_item:
+          key: meraki.sfp.get
+      - uuid: acd3ec92f60b4aa886844726e1ffc636
+        name: '{#SWNAME} port {#PORT}: Temperature'
+        type: DEPENDENT
+        key: meraki.sfp.temp[{#ID}]
+        history: 30d
+        value_type: FLOAT
+        units: °C
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.temp; if(v===null || typeof v==='undefined') throw 'No measurement'; return v;}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      - uuid: 26658d6dfcf34ff4a1d6b151b3214bbb
+        name: '{#SWNAME} port {#PORT}: Temperature state'
+        type: DEPENDENT
+        key: meraki.sfp.temp_state[{#ID}]
+        history: 30d
+        value_type: FLOAT
+        valuemap:
+          name: Meraki SFP status
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.temp_state; if(v===null || typeof v==='undefined') throw 'No measurement'; return v;}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      - uuid: e74d1133c4b74403a115fcdfc84ddee1
+        name: '{#SWNAME} port {#PORT}: Thresholds'
+        type: DEPENDENT
+        key: meraki.sfp.thresholds[{#ID}]
+        history: 30d
+        value_type: TEXT
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.thresholds; if(v===null || typeof v==='undefined') throw 'No measurement'; return JSON.stringify(v);}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      - uuid: a1ce943d0f4843079700c3b3296ffec3
+        name: '{#SWNAME} port {#PORT}: Measurement time'
+        type: DEPENDENT
+        key: meraki.sfp.timestamp[{#ID}]
+        history: 30d
+        units: unixtime
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.timestamp; if(v===null || typeof v==='undefined') throw 'No measurement'; return v;}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      - uuid: 68076fb58dd84529a19bd1688fcae1e0
+        name: '{#SWNAME} port {#PORT}: TX'
+        type: DEPENDENT
+        key: meraki.sfp.tx[{#ID}]
+        history: 30d
+        value_type: FLOAT
+        units: dBm
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.tx; if(v===null || typeof v==='undefined') throw 'No measurement'; return v;}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      - uuid: d0168d9a3d144ea3b94010dc1f573ac0
+        name: '{#SWNAME} port {#PORT}: TX state'
+        type: DEPENDENT
+        key: meraki.sfp.tx_state[{#ID}]
+        history: 30d
+        value_type: FLOAT
+        valuemap:
+          name: Meraki SFP status
+        preprocessing:
+        - type: JAVASCRIPT
+          parameters:
+          - var d=JSON.parse(value); if(d.ok!==1) throw 'API failed'; for(var i=0;i<d.ports.length;i++){var r=d.ports[i]; if(r['{' + '#ID}']==='{#ID}'){var v=r.tx_state; if(v===null || typeof v==='undefined') throw 'No measurement'; return v;}} throw 'Port missing';
+        master_item:
+          key: meraki.sfp.get
+        tags:
+        - tag: component
+          value: meraki-sfp
+        - tag: port
+          value: '{#PORT}'
+        - tag: serial
+          value: '{#SERIAL}'
+        - tag: sfp
+          value: '{#SFP}'
+      trigger_prototypes:
+      - uuid: 88ca7dcdea44470b8679e26920a59ee9
+        expression: (last(/Meraki SFP by API/meraki.sfp.rx_state[{#ID}])=-1 or last(/Meraki SFP by API/meraki.sfp.tx_state[{#ID}])=-1 or last(/Meraki SFP by API/meraki.sfp.temp_state[{#ID}])=-1) and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: (last(/Meraki SFP by API/meraki.sfp.rx_state[{#ID}])>=0 and last(/Meraki SFP by API/meraki.sfp.tx_state[{#ID}])>=0 and last(/Meraki SFP by API/meraki.sfp.temp_state[{#ID}])>=0) and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP measurement or thresholds incomplete: {#SWNAME} port {#PORT}'
+        priority: INFO
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: 051d9cff2257456d91e33c6d36877030
+        expression: last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()-{$MERAKI.SFP.MAX.AGE} or nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP measurement stale or missing: {#SWNAME} port {#PORT}'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: 4c954cf3898643818be1296615185993
+        expression: last(/Meraki SFP by API/meraki.sfp.rx_state[{#ID}])=2 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Meraki SFP by API/meraki.sfp.rx_state[{#ID}])=0 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP RX critical: {#SWNAME} port {#PORT} ({#SFP})'
+        opdata: RX={?last(/Meraki SFP by API/meraki.sfp.rx[{#ID}])}; threshold state={ITEM.LASTVALUE1}
+        status: DISABLED
+        priority: HIGH
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: c92f351cb2154d4192171b4051014aa1
+        expression: last(/Meraki SFP by API/meraki.sfp.rx_state[{#ID}])=1 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: (last(/Meraki SFP by API/meraki.sfp.rx_state[{#ID}])=0 or last(/Meraki SFP by API/meraki.sfp.rx_state[{#ID}])=2) and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP RX warning: {#SWNAME} port {#PORT} ({#SFP})'
+        opdata: RX={?last(/Meraki SFP by API/meraki.sfp.rx[{#ID}])}; threshold state={ITEM.LASTVALUE1}
+        status: DISABLED
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: 2cae39af3aa746d491741f8e07c7b340
+        expression: last(/Meraki SFP by API/meraki.sfp.temp_state[{#ID}])=2 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Meraki SFP by API/meraki.sfp.temp_state[{#ID}])=0 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP Temperature critical: {#SWNAME} port {#PORT} ({#SFP})'
+        opdata: Temperature={?last(/Meraki SFP by API/meraki.sfp.temp[{#ID}])}; threshold state={ITEM.LASTVALUE1}
+        status: DISABLED
+        priority: HIGH
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: 732216cac7ac472d876748410ebe1c1a
+        expression: last(/Meraki SFP by API/meraki.sfp.temp_state[{#ID}])=1 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: (last(/Meraki SFP by API/meraki.sfp.temp_state[{#ID}])=0 or last(/Meraki SFP by API/meraki.sfp.temp_state[{#ID}])=2) and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP Temperature warning: {#SWNAME} port {#PORT} ({#SFP})'
+        opdata: Temperature={?last(/Meraki SFP by API/meraki.sfp.temp[{#ID}])}; threshold state={ITEM.LASTVALUE1}
+        status: DISABLED
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: 9b824569598f40b2bd504dc36ed2c348
+        expression: last(/Meraki SFP by API/meraki.sfp.tx_state[{#ID}])=2 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Meraki SFP by API/meraki.sfp.tx_state[{#ID}])=0 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP TX critical: {#SWNAME} port {#PORT} ({#SFP})'
+        opdata: TX={?last(/Meraki SFP by API/meraki.sfp.tx[{#ID}])}; threshold state={ITEM.LASTVALUE1}
+        status: DISABLED
+        priority: HIGH
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      - uuid: 6dab58199b0a430caaa24b08292b525e
+        expression: last(/Meraki SFP by API/meraki.sfp.tx_state[{#ID}])=1 and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: (last(/Meraki SFP by API/meraki.sfp.tx_state[{#ID}])=0 or last(/Meraki SFP by API/meraki.sfp.tx_state[{#ID}])=2) and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])>now()-{$MERAKI.SFP.MAX.AGE} and last(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}])<now()+300 and nodata(/Meraki SFP by API/meraki.sfp.timestamp[{#ID}],{$MERAKI.API.NODATA})=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+        name: 'SFP TX warning: {#SWNAME} port {#PORT} ({#SFP})'
+        opdata: TX={?last(/Meraki SFP by API/meraki.sfp.tx[{#ID}])}; threshold state={ITEM.LASTVALUE1}
+        status: DISABLED
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: meraki-sfp
+      graph_prototypes:
+      - uuid: d2be724a5bc445c1b78ab8443fff23f8
+        name: 'SFP Optical power: {#SWNAME} port {#PORT}'
+        graph_items:
+        - color: 199C0D
+          item:
+            host: Meraki SFP by API
+            key: meraki.sfp.rx[{#ID}]
+        - sortorder: '1'
+          color: F63100
+          item:
+            host: Meraki SFP by API
+            key: meraki.sfp.tx[{#ID}]
+      - uuid: 86d9ea09d5f2469e970c513c40dec0a5
+        name: 'SFP Temperature: {#SWNAME} port {#PORT}'
+        graph_items:
+        - color: 199C0D
+          item:
+            host: Meraki SFP by API
+            key: meraki.sfp.temp[{#ID}]
+      master_item:
+        key: meraki.sfp.get
+      preprocessing:
+      - type: JAVASCRIPT
+        parameters:
+        - "var data = JSON.parse(value);\nif (data.ok !== 1) throw 'API failed';\nif (!Array.isArray(data.ports)) throw 'Invalid ports';\n\nvar switchNames = {\n    \"Q3LP-DKC2-PLMU\": \"L0-GVN_KLB ON\",\n    \"Q3LP-GQCT-TYBX\": \"L0-GVN_KLB-ARKA\",\n    \"Q3LS-2UTY-B9WV\": \"L2-TC-EAST1\",\n    \"Q3LS-7EX9-RY49\": \"L3-SC-EAST1\",\n    \"Q3LS-HPZG-DFVS\": \"L4-TC-EAST1\",\n    \"Q3LS-J77M-697U\": \"L1-SC-EAST1\",\n    \"Q3LS-J7GL-E66Q\": \"L5-MC-EAST1\",\n    \"Q3LS-ME8A-PN38\": \"L3-TC-EAST1\",\n    \"Q3LS-QJKW-LGPS\": \"B3-TC-W1\",\n    \"Q3LS-QNH9-G3FV\": \"L1-TC-EAST1\",\n    \"Q3LS-SFLQ-ZFRL\": \"B4-SC-W1-2\",\n    \"Q3LS-SHWY-DNK4\": \"L2-SC-EAST1\",\n    \"Q3LS-SY2P-DEWX\": \"L4-SC-EAST1\",\n    \"Q3LS-T2QQ-2C32\": \"B4-TC-W1\",\n    \"Q3LS-YGPB-KVXQ\": \"L3-SC-EAST1-2\",\n    \"Q3LS-Z7GE-4GXR\": \"L5-TC-EAST1\",\n    \"Q3LS-Z8AH-6PVQ\": \"L6-TC-W1-2\",\n    \"Q3LV-2EPF-EEAT\": \"B4-SC-W1\",\n    \"Q3LV-2KGT-4ZRT\": \"L6-SC-W2\",\n    \"Q3LV-2XJ7-YUL2\": \"L1-MC-W1-2\",\n    \"Q3LV-3RZM-3MK6\": \"L6-SC-W1-2\",\n    \"Q3LV-55R9-PBFG\": \"B3-SC-W1\",\n    \"Q3LV-6ZBZ-8T7A\": \"B2-TC-W1\",\n    \"Q3LV-82ZP-MZ7K\": \"L0-SC-EAST1\",\n    \"Q3LV-8VTT-UYG5\": \"L1-MC-W1\",\n    \"Q3LV-8XCR-DCP2\": \"B2-SC-W1-2\",\n    \"Q3LV-9NZC-C9TU\": \"L6-TC-W1\",\n    \"Q3LV-BEKG-3NQM\": \"L0-SC-EAST1-2\",\n    \"Q3LV-BZGB-LRVC\": \"L6-MC-W1\",\n    \"Q3LV-CZVP-KXES\": \"B2-MC-W1\",\n    \"Q3LV-EVY6-GGHX\": \"B2-SC-W1\",\n    \"Q3LV-FY56-PKVQ\": \"B1-TC-EAST1\",\n    \"Q3LV-FZN4-MV7K\": \"L0-TC-EAST1\",\n    \"Q3LV-G2ZG-FPDH\": \"L5-SC-EAST1\",\n    \"Q3LV-KKJG-M5GC\": \"L1-TC-W1\",\n    \"Q3LV-KQH9-PFMY\": \"B1-MC-EAST1\",\n    \"Q3LV-KRPM-X9L2\": \"B1-DC-S1-SW1\",\n    \"Q3LV-QUZ9-HAHL\": \"L6-SC-W1\",\n    \"Q5JD-L6JG-A4JU\": \"B1-BB-SW2\",\n    \"Q5JD-LF2U-766K\": \"B1-BB-SW1\"\n};\n\nfor (var i = 0; i < data.ports.length; i++) {\n    var port = data.ports[i];\n    var serial = port['{#SERIAL}'];\n    port['{#SWNAME}'] = switchNames[serial] || serial;\n}\nreturn JSON.stringify(data.ports);\n"
+    tags:
+    - tag: class
+      value: network
+    - tag: vendor
+      value: Cisco Meraki
+    macros:
+    - macro: '{$MERAKI.API.KEY}'
+      type: SECRET_TEXT
+      description: Set Meraki API key on host as Secret text. Do not share.
+    - macro: '{$MERAKI.API.NODATA}'
+      value: 30m
+    - macro: '{$MERAKI.ORG.ID}'
+      value: ''
+    - macro: '{$MERAKI.SFP.MAX.AGE}'
+      value: '3600'
+      description: Maximum measurement age in seconds. Default 1h for aggregated API measurements.
+    valuemaps:
+    - uuid: dd5f7acf2f534b19a3bece259cf26848
+      name: Meraki SFP status
+      mappings:
+      - value: '-1'
+        newvalue: Unknown / missing
+      - value: '0'
+        newvalue: Normal
+      - value: '1'
+        newvalue: Warning
+      - value: '2'
+        newvalue: Critical
+    - uuid: 8b7194eb5e634e698a2f8136b64467dd
+      name: sw name
+      mappings:
+      - value: Q3LP-DKC2-PLMU
+        newvalue: L0-GVN_KLB ON
+      - value: Q3LP-GQCT-TYBX
+        newvalue: L0-GVN_KLB-ARKA
+      - value: Q3LS-2UTY-B9WV
+        newvalue: L2-TC-EAST1
+      - value: Q3LS-7EX9-RY49
+        newvalue: L3-SC-EAST1
+      - value: Q3LS-HPZG-DFVS
+        newvalue: L4-TC-EAST1
+      - value: Q3LS-J77M-697U
+        newvalue: L1-SC-EAST1
+      - value: Q3LS-J7GL-E66Q
+        newvalue: L5-MC-EAST1
+      - value: Q3LS-ME8A-PN38
+        newvalue: L3-TC-EAST1
+      - value: Q3LS-QJKW-LGPS
+        newvalue: B3-TC-W1
+      - value: Q3LS-QNH9-G3FV
+        newvalue: L1-TC-EAST1
+      - value: Q3LS-SFLQ-ZFRL
+        newvalue: B4-SC-W1-2
+      - value: Q3LS-SHWY-DNK4
+        newvalue: L2-SC-EAST1
+      - value: Q3LS-SY2P-DEWX
+        newvalue: L4-SC-EAST1
+      - value: Q3LS-T2QQ-2C32
+        newvalue: B4-TC-W1
+      - value: Q3LS-YGPB-KVXQ
+        newvalue: L3-SC-EAST1-2
+      - value: Q3LS-Z7GE-4GXR
+        newvalue: L5-TC-EAST1
+      - value: Q3LS-Z8AH-6PVQ
+        newvalue: L6-TC-W1-2
+      - value: Q3LV-2EPF-EEAT
+        newvalue: B4-SC-W1
+      - value: Q3LV-2KGT-4ZRT
+        newvalue: L6-SC-W2
+      - value: Q3LV-2XJ7-YUL2
+        newvalue: L1-MC-W1-2
+      - value: Q3LV-3RZM-3MK6
+        newvalue: L6-SC-W1-2
+      - value: Q3LV-55R9-PBFG
+        newvalue: B3-SC-W1
+      - value: Q3LV-6ZBZ-8T7A
+        newvalue: B2-TC-W1
+      - value: Q3LV-82ZP-MZ7K
+        newvalue: L0-SC-EAST1
+      - value: Q3LV-8VTT-UYG5
+        newvalue: L1-MC-W1
+      - value: Q3LV-8XCR-DCP2
+        newvalue: B2-SC-W1-2
+      - value: Q3LV-9NZC-C9TU
+        newvalue: L6-TC-W1
+      - value: Q3LV-BEKG-3NQM
+        newvalue: L0-SC-EAST1-2
+      - value: Q3LV-BZGB-LRVC
+        newvalue: L6-MC-W1
+      - value: Q3LV-CZVP-KXES
+        newvalue: B2-MC-W1
+      - value: Q3LV-EVY6-GGHX
+        newvalue: B2-SC-W1
+      - value: Q3LV-FY56-PKVQ
+        newvalue: B1-TC-EAST1
+      - value: Q3LV-FZN4-MV7K
+        newvalue: L0-TC-EAST1
+      - value: Q3LV-G2ZG-FPDH
+        newvalue: L5-SC-EAST1
+      - value: Q3LV-KKJG-M5GC
+        newvalue: L1-TC-W1
+      - value: Q3LV-KQH9-PFMY
+        newvalue: B1-MC-EAST1
+      - value: Q3LV-KRPM-X9L2
+        newvalue: B1-DC-S1-SW1
+      - value: Q3LV-QUZ9-HAHL
+        newvalue: L6-SC-W1
+      - value: Q5JD-L6JG-A4JU
+        newvalue: B1-BB-SW2
+      - value: Q5JD-LF2U-766K
+        newvalue: B1-BB-SW1
+  triggers:
+  - uuid: c763fcd49ec6442cb8666cb649c2cde1
+    expression: last(/Meraki SFP by API/meraki.sfp.count)=0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: last(/Meraki SFP by API/meraki.sfp.count)>0 and last(/Meraki SFP by API/meraki.sfp.api.ok)=1
+    name: 'Meraki SFP: no DOM ports returned'
+    priority: DISASTER
+    manual_close: 'YES'
+    tags:
+    - tag: component
+      value: meraki-sfp

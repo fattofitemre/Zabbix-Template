@@ -1,0 +1,231 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: ed03057f6d1240669a487fa99767a9ed
+    name: Windows
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 4f54566fec064cc69d5a8b3834bae39c
+    template: Template - Windows Terminal Server RDP
+    name: Template - Windows Terminal Server RDP
+    description: '# Improved by Ilias Aidar 24/09/2019, originally created by Diego Cavalcante - 10/02/2017
+
+      # Monitoring Windows RDP - Terminal Server
+
+      '
+    groups:
+    - name: Box
+    - name: Windows
+    items:
+    - uuid: 3dc66785a9bb4fff9dbede32d6e727b1
+      name: Port
+      type: ZABBIX_ACTIVE
+      key: net.tcp.port[,{$RDPPORT}]
+      delay: '300'
+      history: 7d
+      trends: 30d
+      description: Monitoring RDP port
+      valuemap:
+        name: ★ STATUS ★ Check Port
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+      triggers:
+      - uuid: a67affd2a85d45de9dbc935a991afffb
+        expression: last(/Template - Windows Terminal Server RDP/net.tcp.port[,{$RDPPORT}])=0
+        name: RDP Port ({ITEM.LASTVALUE})
+        status: DISABLED
+        priority: WARNING
+        description: Terminal Server port is not listening.
+        manual_close: 'YES'
+    - uuid: a5c69ea4cbef42a49bc1d5157230fcc3
+      name: Total Active Users
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[ACTIVENUM]
+      delay: '120'
+      history: 7d
+      trends: 30d
+      description: Total number of active users on Terminal Server.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+      triggers:
+      - uuid: 3e4211689abf4cd18e55acd45f7dcf7a
+        expression: last(/Template - Windows Terminal Server RDP/rdp.terminal.server[ACTIVENUM])>{$RDPA}
+        name: RDP ({ITEM.LASTVALUE}) Connected Users
+        status: DISABLED
+        priority: DISASTER
+        description: 'There are too many TS-connected users on the server right now, it can cause overload and loss of performance.
+
+
+          Limit for this server = {$RDPA}
+
+          '
+        manual_close: 'YES'
+    - uuid: 67cec084f477497b81305b131f32d18e
+      name: Active Users
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[ACTIVE]
+      delay: 30s
+      history: 30d
+      value_type: TEXT
+      description: Monitors which users are connected to Terminal Server.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+    - uuid: fe12233153e649b09074747cffaa8bf3
+      name: Remote Computer Names
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[DEVICE]
+      delay: '120'
+      history: 30d
+      value_type: TEXT
+      description: Monitoring inactive Remote Computer Names on Terminal Server.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+    - uuid: f9f2dd8cd5ba4694a7b669f48727d76a
+      name: Total Inactive Users
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[INACTIVENUM]
+      delay: '120'
+      history: 7d
+      trends: 30d
+      description: Monitoring of total disconnected users on Terminal Server.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+      triggers:
+      - uuid: 9544a2edcace40e487aa216601c945f8
+        expression: last(/Template - Windows Terminal Server RDP/rdp.terminal.server[INACTIVENUM])>{$RDPI}
+        name: RDP ({ITEM.LASTVALUE}) Inactive Users
+        status: DISABLED
+        priority: INFO
+        description: "There are too many TS inactive users on the server right now, it can cause overload and performance loss.\r\rLimit for this server = {$RDPI}"
+        manual_close: 'YES'
+    - uuid: 0ae51889cc584e7d89ae1c8267bae117
+      name: Inactive Users
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[INACTIVE]
+      delay: '120'
+      history: 30d
+      value_type: TEXT
+      description: Monitors which users are logged out of Terminal Server.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+    - uuid: b444e9916632476f9aa208694c26a626
+      name: IP Address of Remote Users
+      type: ZABBIX_ACTIVE
+      key: rdp.terminal.server[IP]
+      delay: '120'
+      history: 30d
+      value_type: TEXT
+      description: IP Address Monitoring of Users.
+      tags:
+      - tag: Application
+        value: ★ RDP ★ Terminal Server
+    - uuid: 97f36725d1054329a21d59b5138100d3
+      name: Remote Desktop Services
+      type: ZABBIX_ACTIVE
+      key: service.info[TermService]
+      delay: '300'
+      history: 7d
+      trends: 30d
+      description: "Service: TermService\rName: Remote Desktop Services\rDescription: Allows users to interactively connect to a remote computer. Remote Desktop and Remote Desktop Session Host Server depend on this service. To prevent remote use of this computer, clear the check boxes on the Remote tab of the Control panel item System Properties.."
+      valuemap:
+        name: ★ STATUS ★ Service
+      tags:
+      - tag: Application
+        value: ★ Service ★
+      triggers:
+      - uuid: 3d8c2495c6ae43ebbc3fec8ee256708b
+        expression: count(/Template - Windows Terminal Server RDP/service.info[TermService],#3,"gt","0")=3
+        name: Remote Desktop Services ({ITEM.LASTVALUE})
+        status: DISABLED
+        priority: WARNING
+        description: "Service: TermService\rName: Remote Desktop Services\rDescription: Allows users to interactively connect to a remote computer. Remote Desktop and Remote Desktop Session Host Server depend on this service. To prevent remote use of this computer, clear the check boxes on the Remote tab of the Control panel item System Properties."
+        manual_close: 'YES'
+    - uuid: 21755a186b014bebbaa707aebf12475e
+      name: Remote Desktop Licensing
+      type: ZABBIX_ACTIVE
+      key: service.info[TermServLicensing]
+      delay: '300'
+      history: 7d
+      trends: 30d
+      description: "Service: TermServLicensing\rName: Remote Desktop Licensing\rDescription: Provides registered licenses for Remote Desktop Services clients. If this service is stopped, the server will not be available to issue Remote Desktop Services licenses to clients when they are requested."
+      valuemap:
+        name: ★ STATUS ★ Service
+      tags:
+      - tag: Application
+        value: ★ Service ★
+      triggers:
+      - uuid: 6e3d5b80ae0e4677a20ffd07aa833042
+        expression: count(/Template - Windows Terminal Server RDP/service.info[TermServLicensing],#3,"gt","0")=3
+        name: Remote Desktop Licensing ({ITEM.LASTVALUE})
+        status: DISABLED
+        priority: WARNING
+        description: "Service: TermServLicensing\rName: Remote Desktop Licensing\rDescription: Provides registered licenses for Remote Desktop Services clients. If this service is stopped, the server will not be available to issue Remote Desktop Services licenses to clients when they are requested."
+        manual_close: 'YES'
+    macros:
+    - macro: '{$RDPA}'
+      value: '1'
+    - macro: '{$RDPI}'
+      value: '1'
+    - macro: '{$RDPPORT}'
+      value: '3389'
+    valuemaps:
+    - uuid: e90c69b15ab24b6d9f37cb1bd81a99c1
+      name: ★ STATUS ★ Check Port
+      mappings:
+      - value: '0'
+        newvalue: Inaccessible
+      - value: '1'
+        newvalue: Open
+    - uuid: 04a9107b9fff426b8ee186951152057d
+      name: ★ STATUS ★ Service
+      mappings:
+      - value: '0'
+        newvalue: Initiated
+      - value: '1'
+        newvalue: Slow
+      - value: '2'
+        newvalue: Start Pending
+      - value: '3'
+        newvalue: Leaning Pause
+      - value: '4'
+        newvalue: Continue Pending
+      - value: '5'
+        newvalue: Stop Pending
+      - value: '6'
+        newvalue: Stopped
+      - value: '7'
+        newvalue: Unknown
+      - value: '255'
+        newvalue: Unknown
+  graphs:
+  - uuid: fd17d4f9f77841f58e1cd7cb4a7c70b7
+    name: ★ RDP ★ Connections Statistics
+    graph_items:
+    - drawtype: GRADIENT_LINE
+      color: 00CC00
+      yaxisside: RIGHT
+      calc_fnc: ALL
+      item:
+        host: Template - Windows Terminal Server RDP
+        key: rdp.terminal.server[ACTIVENUM]
+    - sortorder: '1'
+      drawtype: GRADIENT_LINE
+      color: F63100
+      calc_fnc: ALL
+      item:
+        host: Template - Windows Terminal Server RDP
+        key: rdp.terminal.server[INACTIVENUM]

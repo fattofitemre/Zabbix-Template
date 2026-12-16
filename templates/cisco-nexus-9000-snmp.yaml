@@ -1,0 +1,484 @@
+zabbix_export:
+  version: '8.0'
+  template_groups:
+  - uuid: 78bf062ab5eb4c9fa701abda597f3d8e
+    name: Box
+  - uuid: ab3fbd946c004a12a44520c1ac840d6a
+    name: Templates/Network devices
+  host_groups:
+  - uuid: a571c0d144b14fd4a87a9d9b2aa9fcd6
+    name: Applications
+  - uuid: 823d13efa54d4fa99bcc066aa4e499e0
+    name: VMware/ Discovered VM
+  - uuid: c7c91dce85ef4984bfc169d45a6d549c
+    name: VMware Hypervisor
+  templates:
+  - uuid: 812b4b2268af41d28a9148cc432a5862
+    template: Cisco Nexus 9000 SNMP
+    name: Cisco Nexus 9000 SNMP
+    description: Cisco NX-OS Nexus 9000 cihazları için SNMPv2 şablonu. nexsus(1).txt içindeki gerçek SNMPv2-MIB, IF-MIB ve ENTITY-MIB OID'lerine göre hazırlanmıştır. ICMP/SNMP erişimi, sistem bilgileri, uptime, arayüz keşfi, trafik, hata, discard, port durumu ve fiziksel envanter takibi içerir. Tüm triggerlarda manuel kapatma açıktır ve veri normale döndüğünde problem otomatik kapanır.
+    groups:
+    - name: Box
+    - name: Templates/Network devices
+    items:
+    - uuid: b79873bacef74d559354a00cc9a857af
+      name: ICMP ping
+      type: SIMPLE
+      key: icmpping
+      delay: 30s
+      history: 30d
+      description: 1 = başarılı, 0 = başarısız.
+      triggers:
+      - uuid: d4c0ff65d1fb4afd95245b3feb80ea15
+        expression: count(/Cisco Nexus 9000 SNMP/icmpping,#3,"eq",0)=3
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco Nexus 9000 SNMP/icmpping)=1
+        name: '{HOST.NAME}: ICMP ping başarısız'
+        opdata: 'Ping: {ITEM.LASTVALUE1}'
+        priority: DISASTER
+        description: Son üç ICMP kontrolü başarısızsa açılır; ilk başarılı ping ile otomatik kapanır.
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: network
+    - uuid: e1e695b7e5de47558f1cdcfb700852e6
+      name: ICMP packet loss
+      type: SIMPLE
+      key: icmppingloss
+      delay: 30s
+      history: 30d
+      value_type: FLOAT
+      units: '%'
+      triggers:
+      - uuid: a8548dafaeb543ca96d7062ff2da9293
+        expression: min(/Cisco Nexus 9000 SNMP/icmppingloss,5m)>{$ICMP.LOSS.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: max(/Cisco Nexus 9000 SNMP/icmppingloss,5m)<{$ICMP.LOSS.RECOVERY}
+        name: '{HOST.NAME}: Yüksek ICMP paket kaybı'
+        opdata: 'Kayıp: {ITEM.LASTVALUE1}%'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: network
+    - uuid: b8a25630c17a499dbc39924a860a18a9
+      name: ICMP response time
+      type: SIMPLE
+      key: icmppingsec
+      delay: 30s
+      history: 30d
+      value_type: FLOAT
+      units: s
+      triggers:
+      - uuid: 3e25c91482f14ff7a02b77a2ec7b450b
+        expression: avg(/Cisco Nexus 9000 SNMP/icmppingsec,5m)>{$ICMP.RESPONSE.WARN}
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: avg(/Cisco Nexus 9000 SNMP/icmppingsec,5m)<{$ICMP.RESPONSE.RECOVERY}
+        name: '{HOST.NAME}: ICMP yanıt süresi yüksek'
+        opdata: 'Gecikme: {ITEM.LASTVALUE1}s'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: network
+    - uuid: f25ef7a6a13d4bc28853c2b06d2ec889
+      name: Network interface count
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.2.1.0
+      key: net.if.count
+      delay: 1h
+      history: 30d
+    - uuid: 164f12294a6645208949316f1dbbd4b9
+      name: System contact
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.4.0
+      key: system.contact
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+    - uuid: 811772d0253b43ea810afb03becd2a7d
+      name: System description
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.1.0
+      key: system.description
+      delay: 1h
+      history: 30d
+      value_type: TEXT
+    - uuid: ddd8a483151b4d609a182f469e0ba308
+      name: System location
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.6.0
+      key: system.location
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+    - uuid: a841d552a4124ca886ac4ed28e6bee8e
+      name: System name
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.5.0
+      key: system.name
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+    - uuid: 9f965d0354734821a7bc11f5692dfb60
+      name: System object ID
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.2.0
+      key: system.objectid
+      delay: 1h
+      history: 30d
+      value_type: CHAR
+    - uuid: 99737728ea1641de988d018dd758bc6d
+      name: System uptime
+      type: SNMP_AGENT
+      snmp_oid: .1.3.6.1.2.1.1.3.0
+      key: system.uptime
+      history: 30d
+      units: uptime
+      preprocessing:
+      - type: MULTIPLIER
+        parameters:
+        - '0.01'
+      triggers:
+      - uuid: b0e4742a8a284104adb23c190d013ed7
+        expression: last(/Cisco Nexus 9000 SNMP/system.uptime)<10m
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco Nexus 9000 SNMP/system.uptime)>=10m
+        name: '{HOST.NAME}: Cihaz yeniden başladı'
+        opdata: 'Uptime: {ITEM.LASTVALUE1}'
+        priority: WARNING
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: network
+    - uuid: cf3bf0aa88f343d39b86a94db439d5b5
+      name: SNMP availability
+      type: INTERNAL
+      key: zabbix[host,snmp,available]
+      history: 30d
+      valuemap:
+        name: Zabbix agent availability
+      triggers:
+      - uuid: 17ded24c7b274b328c0f9fdad04fcca6
+        expression: max(/Cisco Nexus 9000 SNMP/zabbix[host,snmp,available],{$SNMP.TIMEOUT})=0
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: min(/Cisco Nexus 9000 SNMP/zabbix[host,snmp,available],2m)=1
+        name: '{HOST.NAME}: SNMP yanıt vermiyor'
+        opdata: 'SNMP: {ITEM.LASTVALUE1}'
+        priority: HIGH
+        description: SNMP arayüzü belirtilen süre boyunca yanıt vermediğinde açılır.
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: network
+    discovery_rules:
+    - uuid: 7d363de8d645458cbfe2d435d5209625
+      name: Physical inventory discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#ENTNAME},.1.3.6.1.2.1.47.1.1.1.1.7,{#ENTDESCR},.1.3.6.1.2.1.47.1.1.1.1.2,{#ENTCLASS},.1.3.6.1.2.1.47.1.1.1.1.5]
+      key: entity.discovery
+      delay: 12h
+      lifetime: 30d
+      item_prototypes:
+      - uuid: 3f9f86a37fef457bbdc7498270e4ac8e
+        name: 'Entity {#ENTNAME}: Description'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.2.{#SNMPINDEX}
+        key: entity.description[{#SNMPINDEX}]
+        delay: 12h
+        history: 90d
+        value_type: CHAR
+      - uuid: 477362d28c00437bb4e8bfd551c2b0c2
+        name: 'Entity {#ENTNAME}: Firmware revision'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.9.{#SNMPINDEX}
+        key: entity.firmware[{#SNMPINDEX}]
+        delay: 12h
+        history: 90d
+        value_type: CHAR
+      - uuid: 256995dad5be4f7bbc4e26618b465d7c
+        name: 'Entity {#ENTNAME}: Hardware revision'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.8.{#SNMPINDEX}
+        key: entity.hardware[{#SNMPINDEX}]
+        delay: 12h
+        history: 90d
+        value_type: CHAR
+      - uuid: 1cda4b63393644ec8dc8de96554183ec
+        name: 'Entity {#ENTNAME}: Model'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.13.{#SNMPINDEX}
+        key: entity.model[{#SNMPINDEX}]
+        delay: 12h
+        history: 90d
+        value_type: CHAR
+      - uuid: f327a510218c4d8a9281960951520eda
+        name: 'Entity {#ENTNAME}: Name'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.7.{#SNMPINDEX}
+        key: entity.name[{#SNMPINDEX}]
+        delay: 12h
+        history: 90d
+        value_type: CHAR
+      - uuid: aba2a0ebd910412286ab78b13e49c9d9
+        name: 'Entity {#ENTNAME}: Serial number'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.11.{#SNMPINDEX}
+        key: entity.serial[{#SNMPINDEX}]
+        delay: 12h
+        history: 90d
+        value_type: CHAR
+      - uuid: 1f5ba3401a6b4188a3a70b6c813933e8
+        name: 'Entity {#ENTNAME}: Software revision'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.47.1.1.1.1.10.{#SNMPINDEX}
+        key: entity.software[{#SNMPINDEX}]
+        delay: 12h
+        history: 90d
+        value_type: CHAR
+    - uuid: 76305d8b08b145529ca4e30750cd5891
+      name: Network interface discovery
+      type: SNMP_AGENT
+      snmp_oid: discovery[{#IFNAME},.1.3.6.1.2.1.31.1.1.1.1,{#IFDESCR},.1.3.6.1.2.1.2.2.1.2,{#IFALIAS},.1.3.6.1.2.1.31.1.1.1.18,{#IFTYPE},.1.3.6.1.2.1.2.2.1.3]
+      key: net.if.discovery
+      delay: 1h
+      filter:
+        conditions:
+        - macro: '{#IFNAME}'
+          value: '{$NET.IF.IFNAME.MATCHES}'
+        - macro: '{#IFNAME}'
+          value: '{$NET.IF.IFNAME.NOT_MATCHES}'
+          operator: NOT_MATCHES_REGEX
+      lifetime: 30d
+      description: IF-MIB üzerinden port, port-channel, VLAN ve yönetim arayüzlerini keşfeder.
+      item_prototypes:
+      - uuid: 243cf90502c14b889358018e37827e5e
+        name: 'Interface {#IFNAME}: Admin status'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}
+        key: net.if.admin[ifAdminStatus.{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: IF-MIB::ifAdminStatus
+      - uuid: af7f533d706245fd9026bba784e7264a
+        name: 'Interface {#IFNAME}: Incoming discards'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.13.{#SNMPINDEX}
+        key: net.if.in.discards[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        trigger_prototypes:
+        - uuid: c08f31b69379416aaa78110ac8e8dfde
+          expression: avg(/Cisco Nexus 9000 SNMP/net.if.in.discards[{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN}
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: avg(/Cisco Nexus 9000 SNMP/net.if.in.discards[{#SNMPINDEX}],5m)<={$IF.ERRORS.RECOVERY}
+          name: '{HOST.NAME}: {#IFNAME} incoming discards yüksek | Açıklama: {#IFALIAS}'
+          opdata: '{ITEM.LASTVALUE1} pps'
+          priority: WARNING
+          manual_close: 'YES'
+          tags:
+          - tag: component
+            value: interface
+      - uuid: 74203ab936194a5f942149c746df51cf
+        name: 'Interface {#IFNAME}: Incoming errors'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}
+        key: net.if.in.errors[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        trigger_prototypes:
+        - uuid: 41ce93ea0d994ba69c9cfa93a7609eb6
+          expression: avg(/Cisco Nexus 9000 SNMP/net.if.in.errors[{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN}
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: avg(/Cisco Nexus 9000 SNMP/net.if.in.errors[{#SNMPINDEX}],5m)<={$IF.ERRORS.RECOVERY}
+          name: '{HOST.NAME}: {#IFNAME} incoming errors yüksek | Açıklama: {#IFALIAS}'
+          opdata: '{ITEM.LASTVALUE1} pps'
+          priority: WARNING
+          manual_close: 'YES'
+          tags:
+          - tag: component
+            value: interface
+      - uuid: 8c7074bb0faa4a5fbf18828a748605c7
+        name: 'Interface {#IFNAME}: Incoming traffic'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}
+        key: net.if.in[ifHCInOctets.{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+      - uuid: 3b3ec938ed6a4b87ae67d061ff8b569f
+        name: 'Interface {#IFNAME}: Operational status'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}
+        key: net.if.oper[ifOperStatus.{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        valuemap:
+          name: IF-MIB::ifOperStatus
+        trigger_prototypes:
+        - uuid: 357edbc893a047c6bc66fade9eaa178d
+          expression: changecount(/Cisco Nexus 9000 SNMP/net.if.oper[ifOperStatus.{#SNMPINDEX}],{$IF.FLAP.TIME})>{$IF.FLAP.CHANGES}
+          name: '{HOST.NAME}: {#IFNAME} portunda sık durum değişimi | Açıklama: {#IFALIAS}'
+          opdata: 'Durum: {ITEM.LASTVALUE1}'
+          priority: DISASTER
+          manual_close: 'YES'
+          tags:
+          - tag: component
+            value: interface
+      - uuid: 98404c44ddd14ffcadba85a8e8217c27
+        name: 'Interface {#IFNAME}: Outgoing discards'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.19.{#SNMPINDEX}
+        key: net.if.out.discards[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        trigger_prototypes:
+        - uuid: 985969e7ece945569bdb18eb74c84652
+          expression: avg(/Cisco Nexus 9000 SNMP/net.if.out.discards[{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN}
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: avg(/Cisco Nexus 9000 SNMP/net.if.out.discards[{#SNMPINDEX}],5m)<={$IF.ERRORS.RECOVERY}
+          name: '{HOST.NAME}: {#IFNAME} outgoing discards yüksek | Açıklama: {#IFALIAS}'
+          opdata: '{ITEM.LASTVALUE1} pps'
+          priority: WARNING
+          manual_close: 'YES'
+          tags:
+          - tag: component
+            value: interface
+      - uuid: 43b24a4994594a19a408312da8f08e4d
+        name: 'Interface {#IFNAME}: Outgoing errors'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}
+        key: net.if.out.errors[{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: pps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+        trigger_prototypes:
+        - uuid: f26b482368ef442591f34d93354eb345
+          expression: avg(/Cisco Nexus 9000 SNMP/net.if.out.errors[{#SNMPINDEX}],5m)>{$IF.ERRORS.WARN}
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: avg(/Cisco Nexus 9000 SNMP/net.if.out.errors[{#SNMPINDEX}],5m)<={$IF.ERRORS.RECOVERY}
+          name: '{HOST.NAME}: {#IFNAME} outgoing errors yüksek | Açıklama: {#IFALIAS}'
+          opdata: '{ITEM.LASTVALUE1} pps'
+          priority: WARNING
+          manual_close: 'YES'
+          tags:
+          - tag: component
+            value: interface
+      - uuid: 82e22bd1a3744e9da40ab9a909eeb118
+        name: 'Interface {#IFNAME}: Outgoing traffic'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}
+        key: net.if.out[ifHCOutOctets.{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: bps
+        preprocessing:
+        - type: CHANGE_PER_SECOND
+      - uuid: 50938707d33a4fba80c9b374c567b41a
+        name: 'Interface {#IFNAME}: Speed'
+        type: SNMP_AGENT
+        snmp_oid: .1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}
+        key: net.if.speed[ifHighSpeed.{#SNMPINDEX}]
+        delay: 5m
+        history: 30d
+        units: Mbps
+      trigger_prototypes:
+      - uuid: d8e8eaf9eb9542c7a1bab7f713d340b6
+        expression: last(/Cisco Nexus 9000 SNMP/net.if.admin[ifAdminStatus.{#SNMPINDEX}])=1 and max(/Cisco Nexus 9000 SNMP/net.if.oper[ifOperStatus.{#SNMPINDEX}],{$IF.DOWN.TIME})<>1
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: last(/Cisco Nexus 9000 SNMP/net.if.oper[ifOperStatus.{#SNMPINDEX}])=1 or last(/Cisco Nexus 9000 SNMP/net.if.admin[ifAdminStatus.{#SNMPINDEX}])<>1
+        name: '{HOST.NAME}: {#IFNAME} portu down | Açıklama: {#IFALIAS}'
+        event_name: '{HOST.NAME}: {#IFNAME} portu down | Açıklama: {#IFALIAS}'
+        opdata: 'Admin: {?last(//net.if.admin[ifAdminStatus.{#SNMPINDEX}])} | Oper: {ITEM.LASTVALUE1}'
+        priority: DISASTER
+        manual_close: 'YES'
+        tags:
+        - tag: component
+          value: interface
+    macros:
+    - macro: '{$ICMP.LOSS.RECOVERY}'
+      value: '5'
+      description: Paket kaybı toparlanma eşiği (%).
+    - macro: '{$ICMP.LOSS.WARN}'
+      value: '20'
+      description: Paket kaybı uyarı eşiği (%).
+    - macro: '{$ICMP.RESPONSE.RECOVERY}'
+      value: '0.10'
+      description: ICMP gecikme toparlanma eşiği (saniye).
+    - macro: '{$ICMP.RESPONSE.WARN}'
+      value: '0.15'
+      description: ICMP gecikme uyarı eşiği (saniye).
+    - macro: '{$IF.DOWN.TIME}'
+      value: 3m
+      description: Admin up olan portun down kalma süresi.
+    - macro: '{$IF.ERRORS.RECOVERY}'
+      value: '2'
+      description: Hata/discard toparlanma eşiği (pps).
+    - macro: '{$IF.ERRORS.WARN}'
+      value: '10'
+      description: Hata/discard uyarı eşiği (pps).
+    - macro: '{$IF.FLAP.CHANGES}'
+      value: '4'
+      description: Flapping için durum değişikliği eşiği.
+    - macro: '{$IF.FLAP.TIME}'
+      value: 10m
+      description: Port flapping değerlendirme penceresi.
+    - macro: '{$NET.IF.IFNAME.MATCHES}'
+      value: ^.*$
+      description: Keşfe dahil edilecek arayüz adları.
+    - macro: '{$NET.IF.IFNAME.NOT_MATCHES}'
+      value: (^$|^Null|^InLoopback)
+      description: Keşiften çıkarılacak arayüz adları.
+    - macro: '{$SNMP.TIMEOUT}'
+      value: 5m
+      description: SNMP kesintisi problem süresi.
+    valuemaps:
+    - uuid: b6215e0225334b2e9c2c3f1fd3c8389d
+      name: IF-MIB::ifAdminStatus
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+    - uuid: 651c166456ba4d1aaca04dae28d9cd71
+      name: IF-MIB::ifOperStatus
+      mappings:
+      - value: '1'
+        newvalue: up
+      - value: '2'
+        newvalue: down
+      - value: '3'
+        newvalue: testing
+      - value: '4'
+        newvalue: unknown
+      - value: '5'
+        newvalue: dormant
+      - value: '6'
+        newvalue: notPresent
+      - value: '7'
+        newvalue: lowerLayerDown
+    - uuid: c0d7058b61ec47a78bbc66740ed97631
+      name: Zabbix agent availability
+      mappings:
+      - value: '0'
+        newvalue: not available
+      - value: '1'
+        newvalue: available
+      - value: '2'
+        newvalue: unknown
